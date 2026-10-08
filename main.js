@@ -39,9 +39,10 @@ const {
   checkCloudUrl,
   testProxyConnection,
 } = require("./src/utils/main/network-util");
-const { backupToPath, restoreFromPath } = require(
-  "./src/utils/main/backup-util"
-);
+const {
+  backupToPath,
+  restoreFromPath,
+} = require("./src/utils/main/backup-util");
 const {
   setDiscordActivity,
   clearDiscordActivity,
@@ -61,6 +62,42 @@ const {
 const { getVoicePlugin } = require("./src/utils/plugins/main/registry");
 const configDir = app.getPath("userData");
 const dirPath = path.join(configDir, "uploads");
+const customVoicePluginCache = new Map();
+const resolveCustomVoicePlugin = ({ script, scriptSHA256, pluginKey } = {}) => {
+  if (
+    typeof script !== "string" ||
+    !script ||
+    typeof scriptSHA256 !== "string" ||
+    !scriptSHA256
+  ) {
+    return undefined;
+  }
+  const cached = customVoicePluginCache.get(scriptSHA256);
+  if (cached && cached.script === script && cached.pluginKey === pluginKey) {
+    return cached;
+  }
+  const hash = nodeCrypto.createHash("sha256").update(script).digest("hex");
+  if (hash !== scriptSHA256.toLowerCase()) {
+    throw new Error("Custom voice plugin verification failed");
+  }
+  delete global.getAudioPath;
+  delete global.getTTSVoice;
+  // eslint-disable-next-line no-eval
+  eval(script);
+  if (typeof global.getAudioPath !== "function") {
+    throw new Error("Invalid custom voice plugin script");
+  }
+  const resolved = {
+    script,
+    scriptSHA256: hash,
+    pluginKey,
+    getAudioPath: global.getAudioPath,
+    getTTSVoice:
+      typeof global.getTTSVoice === "function" ? global.getTTSVoice : undefined,
+  };
+  customVoicePluginCache.set(scriptSHA256, resolved);
+  return resolved;
+};
 const packageJson = require("./package.json");
 let mainWin;
 let tray = null;
@@ -223,6 +260,9 @@ if (!singleInstance) {
     // Handle deep link passed via second-instance argv
     const deepLink = argv.find((arg) => arg.startsWith("koodo-reader://"));
     if (deepLink) {
+      if (deepLink === pendingDeepLink) {
+        pendingDeepLink = null;
+      }
       handleCallback(deepLink);
     }
   });
@@ -716,6 +756,9 @@ const createMainWin = () => {
     if (typeof filePath !== "string" || !filePath) {
       throw new TypeError("Invalid file path");
     }
+    if (!fs.existsSync(filePath)) {
+      throw new Error(`File not found: ${path.basename(filePath)}`);
+    }
     return new Promise((resolve, reject) => {
       const hash = nodeCrypto.createHash("md5");
       const stream = fs.createReadStream(filePath);
@@ -932,7 +975,8 @@ const createMainWin = () => {
   });
   ipcMain.handle("generate-tts", async (event, voiceConfig) => {
     const { text, speed, pluginKey, config } = voiceConfig || {};
-    const plugin = getVoicePlugin(pluginKey);
+    const plugin =
+      getVoicePlugin(pluginKey) || resolveCustomVoicePlugin(voiceConfig || {});
     if (
       !plugin ||
       typeof text !== "string" ||
@@ -956,7 +1000,8 @@ const createMainWin = () => {
   });
   ipcMain.handle("get-tts-voices", async (event, request) => {
     const { pluginKey, config } = request || {};
-    const plugin = getVoicePlugin(pluginKey);
+    const plugin =
+      getVoicePlugin(pluginKey) || resolveCustomVoicePlugin(request || {});
     if (
       !plugin ||
       typeof plugin.getTTSVoice !== "function" ||
@@ -966,10 +1011,17 @@ const createMainWin = () => {
     ) {
       throw new Error("Invalid TTS voice request");
     }
-    const voices = await plugin.getTTSVoice(config);
-    if (!Array.isArray(voices)) {
-      throw new Error("Invalid TTS voice list");
+    let voices = [];
+    try {
+      voices = await plugin.getTTSVoice(config);
+      if (!Array.isArray(voices)) {
+        throw new Error("Invalid TTS voice list");
+      }
+    } catch (error) {
+      console.error("Error getting TTS voices:", error);
+      throw new Error(`Failed to get TTS voices: ${error.message}`);
     }
+
     return voices;
   });
   ipcMain.handle("cloud-upload", async (event, config) => {
@@ -1181,6 +1233,21 @@ const createMainWin = () => {
     app.relaunch();
     app.exit();
     return "success";
+  });
+
+  ipcMain.handle("select-import-file", async (event) => {
+    const result = await dialog.showOpenDialog({
+      properties: ["openFile", "multiSelections"],
+      filters: [{ name: "Data Files", extensions: ["csv", "json"] }],
+    });
+    if (result.canceled || !Array.isArray(result.filePaths)) {
+      return [];
+    }
+    return result.filePaths.filter(
+      (filePath) =>
+        typeof filePath === "string" &&
+        ["csv", "json"].includes(filePath.split(".").pop().toLowerCase())
+    );
   });
 
   ipcMain.handle("select-zip-file", async (event, config) => {
@@ -1707,6 +1774,7 @@ const createMainWin = () => {
     return new Promise((resolve) => {
       const doRemoveTab = () => {
         if (mainWin && mainView) {
+          mainWin.webContents.send("reading-finished", {});
           mainWin.contentView.removeChildView(mainView);
         }
         clearDiscordActivity();
@@ -1753,6 +1821,11 @@ const createMainWin = () => {
     if (readerWindow && !readerWindow.isDestroyed()) {
       readerWindow.setFullScreen(false);
       console.info("exit full");
+    }
+  });
+  ipcMain.handle("exit-reader", () => {
+    if (readerWindow && !readerWindow.isDestroyed()) {
+      readerWindow.close();
     }
   });
   ipcMain.handle("open-url", async (event, config) => {
@@ -2055,6 +2128,8 @@ app.on("open-url", (event, url) => {
   event.preventDefault();
   handleCallback(url);
 });
+var lastDeepLinkUrl = null;
+var lastDeepLinkAt = 0;
 const handleCallback = (url) => {
   try {
     // 检查 URL 是否有效
@@ -2062,6 +2137,16 @@ const handleCallback = (url) => {
       console.error("Invalid URL format:", url);
       return;
     }
+
+    // 同一链接 5 秒内重复派发时忽略，避免确认框弹出两次
+    // （Windows 冷启动时 pendingDeepLink 与 second-instance 可能都到达）
+    const now = Date.now();
+    if (url === lastDeepLinkUrl && now - lastDeepLinkAt < 5000) {
+      console.info("Ignored duplicate deep link callback");
+      return;
+    }
+    lastDeepLinkUrl = url;
+    lastDeepLinkAt = now;
 
     // 解析 URL
     const parsedUrl = new URL(url);

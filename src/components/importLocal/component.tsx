@@ -22,10 +22,12 @@ import {
   getTextRules,
   supportedFormats,
   throttle,
+  vexComfirmAsync,
   vexPromptAsync,
 } from "../../utils/common";
 import DatabaseService from "../../utils/storage/databaseService";
 import { BookHelper } from "../../assets/lib/kookit.min";
+import { analyzeBookTitle } from "../../utils/request/reader";
 
 // Convert supportedFormats to react-dropzone v14+ accept format
 // Key is MIME type, value is array of file extensions
@@ -41,22 +43,27 @@ const supportedFormatsAccept = supportedFormats.reduce<
 }, {});
 declare var window: any;
 let clickFilePath = "";
+const escapeHtml = (text: string) =>
+  text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 // Comic 封面规则与 kookit comic-book.js 保持一致：取自然排序后的第一张图片
 const COMIC_IMAGE_EXTS = [
   ".jpg",
   ".jpeg",
   ".png",
   ".gif",
-  ".bmp",
   ".webp",
   ".svg",
-  ".avif",
-  ".apng",
-  ".ico",
-  ".cur",
+  ".bmp",
+  ".tif",
+  ".tiff",
   ".jfif",
-  ".pjpeg",
-  ".pjp",
+  ".jpe",
+  ".heic",
 ];
 const getComicImageExt = (name: string) => {
   const ext = name.split(".").pop()?.toLowerCase() || "png";
@@ -65,6 +72,7 @@ const getComicImageExt = (name: string) => {
 
 class ImportLocal extends React.Component<ImportLocalProps, ImportLocalState> {
   resizeHandler: (() => void) | null = null;
+  importUrlHandler: ((config: any) => void) | null = null;
 
   constructor(props: ImportLocalProps) {
     super(props);
@@ -99,11 +107,26 @@ class ImportLocal extends React.Component<ImportLocalProps, ImportLocalState> {
         false
       );
 
-      ipcRenderer.on("import-url-from-link", (config: any) => {
+      this.importUrlHandler = async (config: any) => {
         const rawUrl = config?.url;
         if (!rawUrl || typeof rawUrl !== "string") return;
+        const confirmed = await vexComfirmAsync(
+          this.props.t(
+            "Do you want to download and import the book from this URL?"
+          ) +
+            "<br><span style='word-break:break-all'>" +
+            escapeHtml(rawUrl) +
+            "</span>",
+          "Confirm",
+          "Cancel"
+        );
+        if (!confirmed) {
+          toast.error(this.props.t("Import cancelled"));
+          return;
+        }
         this.handleURLImport(undefined as any, rawUrl);
-      });
+      };
+      ipcRenderer.on("import-url-from-link", this.importUrlHandler);
     }
     this.resizeHandler = throttle(() => {
       this.setState({ width: document.body.clientWidth });
@@ -112,6 +135,13 @@ class ImportLocal extends React.Component<ImportLocalProps, ImportLocalState> {
     this.props.handleImportBookFunc(this.getMd5WithBrowser);
   }
   componentWillUnmount() {
+    if (this.importUrlHandler) {
+      window.electronAPI.removeListener(
+        "import-url-from-link",
+        this.importUrlHandler
+      );
+      this.importUrlHandler = null;
+    }
     if (this.resizeHandler) {
       window.removeEventListener("resize", this.resizeHandler);
       this.resizeHandler = null;
@@ -121,9 +151,13 @@ class ImportLocal extends React.Component<ImportLocalProps, ImportLocalState> {
     clickFilePath = filePath;
     const fileName = window.electronAPI.path.basename(filePath);
     const stat = window.electronAPI.fs.statSync(filePath);
-    const tempFile: any = new File([], fileName);
+    const tempFile = new File([], fileName);
     tempFile.path = filePath;
-    tempFile.size = stat.size;
+    Object.defineProperty(tempFile, "size", {
+      value: stat.size,
+      writable: true,
+      configurable: true,
+    });
     let md5 = await calculateFileMD5(tempFile);
 
     let repeatBook: BookModel | null = await BookUtil.getBookByMd5(md5);
@@ -132,9 +166,13 @@ class ImportLocal extends React.Component<ImportLocalProps, ImportLocalState> {
       return;
     }
 
-    const fileTemp: any = new File([], fileName);
+    const fileTemp = new File([], fileName);
     fileTemp.path = filePath;
-    fileTemp.size = stat.size;
+    Object.defineProperty(fileTemp, "size", {
+      value: stat.size,
+      writable: true,
+      configurable: true,
+    });
 
     this.setState({ isOpenFile: true }, async () => {
       await this.getMd5WithBrowser(fileTemp);
@@ -261,7 +299,26 @@ class ImportLocal extends React.Component<ImportLocalProps, ImportLocalState> {
     });
   };
 
-  getMd5WithBrowser = async (file: any) => {
+  analyzeBookMetadata = async (book: BookModel, bookName: string) => {
+    if (
+      ConfigService.getReaderConfig("isAIAnalyzeTitle") !== "yes" ||
+      !this.props.isAuthed ||
+      book.name !== bookName
+    ) {
+      return;
+    }
+    try {
+      const response = await analyzeBookTitle(book.name);
+      if (response && response.code === 200 && response.data?.name) {
+        book.name = response.data.name;
+        book.author = response.data.author || book.author;
+      }
+    } catch (error) {
+      console.error(error, bookName);
+    }
+  };
+
+  getMd5WithBrowser = async (file: File) => {
     return new Promise<void>(async (resolve) => {
       const md5 = await calculateFileMD5(file);
       if (!md5) {
@@ -285,7 +342,7 @@ class ImportLocal extends React.Component<ImportLocalProps, ImportLocalState> {
     });
   };
 
-  handleBook = (file: any, md5: string) => {
+  handleBook = (file: File, md5: string) => {
     let extension = (file.name as string)
       .split(".")
       .reverse()[0]
@@ -315,11 +372,24 @@ class ImportLocal extends React.Component<ImportLocalProps, ImportLocalState> {
         return resolve();
       }
       if (!isRepeat) {
-        // Electron: read the file content from disk directly to avoid
-        // keeping the whole file in memory via FileReader.
-        const sourcePath: string = isElectron
-          ? (file as any).path || clickFilePath
-          : "";
+        // Pick the first candidate path that actually exists on disk.
+        // There are two candidates:
+        // 1. file.path - real disk path for drag & drop / dialog import,
+        //    but a virtual cloud path for cloud import;
+        // 2. clickFilePath - path captured when opening a book by click.
+        const fs = isElectron ? window.electronAPI.fs : null;
+        const candidates = [file.path, clickFilePath];
+        let sourcePath = "";
+        for (const candidate of candidates) {
+          if (isElectron && candidate && fs.existsSync(candidate)) {
+            sourcePath = candidate;
+            break;
+          }
+        }
+        // Path only used for the database record, never for file IO.
+        // Keeps the original path (or URL) when it can't be verified on disk,
+        // falling back to the original file name, so book.path is never empty.
+        const recordPath = sourcePath || file.path || file.name;
         if (sourcePath) {
           try {
             if (
@@ -340,13 +410,13 @@ class ImportLocal extends React.Component<ImportLocalProps, ImportLocalState> {
             const file_content = content.buffer as ArrayBuffer;
             const realSize = content.byteLength;
             await this.processBookContent(
-              file,
               bookName,
               extension,
               md5,
               file_content,
               file.size || realSize,
               sourcePath,
+              recordPath,
               resolve
             );
           } catch (error) {
@@ -367,15 +437,15 @@ class ImportLocal extends React.Component<ImportLocalProps, ImportLocalState> {
             });
             return resolve();
           }
-          const file_content = (event.target as any).result;
+          const file_content = event.target.result as ArrayBuffer;
           await this.processBookContent(
-            file,
             bookName,
             extension,
             md5,
             file_content,
             file.size,
-            file.path || clickFilePath,
+            sourcePath,
+            recordPath,
             resolve
           );
         };
@@ -392,7 +462,7 @@ class ImportLocal extends React.Component<ImportLocalProps, ImportLocalState> {
   };
 
   handleComicImport = async (
-    file: any,
+    file: File,
     bookName: string,
     extension: string,
     md5: string,
@@ -464,6 +534,7 @@ class ImportLocal extends React.Component<ImportLocalProps, ImportLocalState> {
         sourcePath,
         ""
       );
+      await this.analyzeBookMetadata(book, bookName);
       await this.handleAddBook(book, new ArrayBuffer(0), sourcePath);
       return resolve();
     } catch (error) {
@@ -476,13 +547,13 @@ class ImportLocal extends React.Component<ImportLocalProps, ImportLocalState> {
   };
 
   processBookContent = async (
-    file: any,
     bookName: string,
     extension: string,
     md5: string,
     file_content: ArrayBuffer,
     fileSize: number,
     filePath: string,
+    recordPath: string,
     resolve: (value: void) => void
   ) => {
     let result: BookModel;
@@ -514,7 +585,7 @@ class ImportLocal extends React.Component<ImportLocalProps, ImportLocalState> {
         extension,
         md5,
         fileSize,
-        filePath,
+        recordPath,
         file_content,
         rendition
       );
@@ -546,10 +617,11 @@ class ImportLocal extends React.Component<ImportLocalProps, ImportLocalState> {
       });
       return resolve();
     }
+    await this.analyzeBookMetadata(result as BookModel, bookName);
     await this.handleAddBook(
       result as BookModel,
       file_content as ArrayBuffer,
-      file.path || filePath
+      filePath
     );
 
     return resolve();
@@ -720,7 +792,7 @@ class ImportLocal extends React.Component<ImportLocalProps, ImportLocalState> {
     // 1) Try better main-content extraction (more aggressive clipping).
     let extracted: any = null;
     try {
-      const reader = new Readability(doc as any);
+      const reader = new Readability(doc);
       extracted = reader.parse();
     } catch (e) {
       extracted = null;
@@ -758,7 +830,7 @@ class ImportLocal extends React.Component<ImportLocalProps, ImportLocalState> {
     const blob = new Blob([new TextEncoder().encode(finalHtml)], {
       type: "text/html",
     });
-    const file: any = new File([blob], finalHtmlFileName);
+    const file = new File([blob], finalHtmlFileName);
     file.path = url; // Helps bookkeeping; works in Electron, no harm in browser.
 
     toast.dismiss(toastId);
@@ -878,7 +950,7 @@ class ImportLocal extends React.Component<ImportLocalProps, ImportLocalState> {
         offset += chunk.length;
       }
       const blob = new Blob([arrayBuffer.buffer]);
-      const file: any = new File([blob], fileName);
+      const file = new File([blob], fileName);
       await this.getMd5WithBrowser(file);
     } catch (error) {
       const errorMessage =
@@ -1003,7 +1075,7 @@ class ImportLocal extends React.Component<ImportLocalProps, ImportLocalState> {
                               const path = window.electronAPI.path;
                               const fileName = path.basename(filePath);
 
-                              let file: any = new File([], fileName);
+                              let file = new File([], fileName);
                               file.path = filePath;
 
                               await this.getMd5WithBrowser(file);
@@ -1151,7 +1223,7 @@ class ImportLocal extends React.Component<ImportLocalProps, ImportLocalState> {
                   for (let filePath of filePaths) {
                     try {
                       const path = window.electronAPI.path;
-                      let file: any = new File([], path.basename(filePath));
+                      let file = new File([], path.basename(filePath));
                       file.path = filePath;
 
                       await this.getMd5WithBrowser(file);

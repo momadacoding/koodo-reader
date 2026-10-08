@@ -15,6 +15,7 @@ import PageWidget from "../pageWidget";
 import {
   BRUSH_COLORS,
   BRUSH_WIDTHS,
+  ERASER_WIDTH_DEFAULT,
   HIGHLIGHTER_COLORS,
   HIGHLIGHTER_WIDTHS,
   SHAPE_TYPES,
@@ -22,6 +23,7 @@ import {
   clearComicTemp,
   getDefaultOcrEngine,
   getDefaultOcrLang,
+  getOcrCache,
   getPageWidth,
   getParserRegex,
   getPdfPassword,
@@ -31,6 +33,9 @@ import {
   getTextRules,
   getZipBuffer,
   getZipEntries,
+  isReadingAidMode,
+  isReadingRawPDF,
+  saveOcrCache,
   throttle,
 } from "../../utils/common";
 import _ from "underscore";
@@ -187,12 +192,8 @@ class Viewer extends React.Component<ViewerProps, ViewerState> {
       this.handleNoteClick
     );
     if (
-      this.props.currentBook.format === "PDF" &&
-      (this.props.readerMode === "double" ||
-        this.props.readerMode === "scroll") &&
-      !ConfigService.getAllListConfig("convertPDFBooks").includes(
-        this.props.currentBook.key
-      )
+      isReadingRawPDF(this.props.currentBook) &&
+      (this.props.readerMode === "double" || this.props.readerMode === "scroll")
     ) {
       let highlightersByChapter = highlighters.filter((item: Note) => {
         let cfi = JSON.parse(item.cfi);
@@ -311,16 +312,21 @@ class Viewer extends React.Component<ViewerProps, ViewerState> {
         isIndent: ConfigService.getReaderConfig("isIndent"),
         isHyphenation: ConfigService.getReaderConfig("isHyphenation"),
         isStartFromEven: ConfigService.getReaderConfig("isStartFromEven"),
+        isShowTotalPage: ConfigService.getReaderConfig("isShowTotalPage"),
         isAllowScript: ConfigService.getReaderConfig("isAllowScript"),
         isBionic: ConfigService.getReaderConfig("isBionic"),
         isParagraphMode: ConfigService.getReaderConfig("isParagraphMode"),
         isReadingRuler: ConfigService.getReaderConfig("isReadingRuler"),
+        isSpeedReading: ConfigService.getReaderConfig("isSpeedReading"),
+        speedReadingSpeed: parseFloat(
+          ConfigService.getReaderConfig("speedReadingSpeed") || "300"
+        ),
         readingRulerLineHeight: parseFloat(
           ConfigService.getReaderConfig("readingRulerLineHeight") || "3"
         ),
         readingRulerBackgroundOpacity: parseFloat(
           ConfigService.getReaderConfig("readingRulerBackgroundOpacity") ||
-            "0.5"
+            "0.6"
         ),
         isEnableKoReaderSync:
           ConfigService.getReaderConfig("isEnableKoReaderSync") === "yes",
@@ -386,6 +392,12 @@ class Viewer extends React.Component<ViewerProps, ViewerState> {
           ConfigService.getReaderConfig("annotationShapeWidth") ||
             BRUSH_WIDTHS[1] + ""
         ),
+        eraserWidth: parseFloat(
+          ConfigService.getReaderConfig("annotationEraserWidth") ||
+            ERASER_WIDTH_DEFAULT + ""
+        ),
+        quickErase: ConfigService.getReaderConfig("annotationQuickErase") ||
+          "no",
         textSize: parseFloat(
           ConfigService.getReaderConfig("annotationTextSize") || "24"
         ),
@@ -402,6 +414,9 @@ class Viewer extends React.Component<ViewerProps, ViewerState> {
         getTarEntries: getTarEntries,
         getZipEntries: getZipEntries,
         filePath: BookUtil.getBookPath(this.props.currentBook),
+        bookKey: this.props.currentBook.key,
+        getOcrCache: getOcrCache,
+        saveOcrCache: saveOcrCache,
       },
       Kookit
     );
@@ -445,12 +460,7 @@ class Viewer extends React.Component<ViewerProps, ViewerState> {
       rendition: rendition,
     });
     this.setState({ rendition });
-    if (
-      this.props.currentBook.format === "PDF" &&
-      !ConfigService.getAllListConfig("convertPDFBooks").includes(
-        this.props.currentBook.key
-      )
-    ) {
+    if (isReadingRawPDF(this.props.currentBook)) {
       //ignore
     } else {
       StyleUtil.addDefaultCss(this.props.currentBook.key);
@@ -539,12 +549,7 @@ class Viewer extends React.Component<ViewerProps, ViewerState> {
         chapter,
         chapterDocIndex,
       });
-      if (
-        this.props.currentBook.format === "PDF" &&
-        !ConfigService.getAllListConfig("convertPDFBooks").includes(
-          this.props.currentBook.key
-        )
-      ) {
+      if (isReadingRawPDF(this.props.currentBook)) {
         //ignore
       } else {
         StyleUtil.addDefaultCss(this.props.currentBook.key);
@@ -613,12 +618,7 @@ class Viewer extends React.Component<ViewerProps, ViewerState> {
         this.props.handleLeaveReader("bottom");
       });
       doc.addEventListener("pointerup", (event) => {
-        if (
-          this.props.currentBook.format === "PDF" &&
-          !ConfigService.getAllListConfig("convertPDFBooks").includes(
-            this.props.currentBook.key
-          )
-        ) {
+        if (isReadingRawPDF(this.props.currentBook)) {
           let ownerDoc = (event.target as HTMLElement).ownerDocument;
           let targetIframe = ownerDoc?.defaultView?.frameElement;
           let id = targetIframe?.getAttribute("id") || "";
@@ -643,12 +643,7 @@ class Viewer extends React.Component<ViewerProps, ViewerState> {
         this.setState({ rect });
       });
       doc.addEventListener("contextmenu", (event) => {
-        if (
-          this.props.currentBook.format === "PDF" &&
-          !ConfigService.getAllListConfig("convertPDFBooks").includes(
-            this.props.currentBook.key
-          )
-        ) {
+        if (isReadingRawPDF(this.props.currentBook)) {
           let ownerDoc = (event.target as HTMLElement).ownerDocument;
           let targetIframe = ownerDoc?.defaultView?.frameElement;
           let id = targetIframe?.getAttribute("id") || "";
@@ -676,9 +671,12 @@ class Viewer extends React.Component<ViewerProps, ViewerState> {
     }
   };
   render() {
+    let isReadingAid =
+      !isReadingRawPDF(this.props.currentBook) &&
+      (this.props.isParagraphMode || this.props.isSpeedReading);
     return (
       <>
-        {this.props.htmlBook ? (
+        {this.props.htmlBook && !isReadingAid ? (
           <PopupMenu
             {...({
               rendition: this.props.htmlBook.rendition,
@@ -724,7 +722,11 @@ class Viewer extends React.Component<ViewerProps, ViewerState> {
         )}
         <div
           className={
-            this.props.readerMode === "scroll"
+            this.props.readerMode === "scroll" &&
+            !isReadingAidMode(
+              this.props.currentBook.format,
+              this.props.currentBook.key
+            )
               ? "html-viewer-page scrolling-html-viewer-page"
               : "html-viewer-page"
           }
@@ -748,8 +750,13 @@ class Viewer extends React.Component<ViewerProps, ViewerState> {
         ></div>
         <PageWidget />
         {this.props.isHideBackground ||
-        this.props.isParagraphMode ||
-        this.props.isReadingRuler ? null : this.props.currentBook.key ? (
+        this.props.textOrientation === "vertical" ||
+        this.props.isShowPageBorder ||
+        ((this.props.isParagraphMode ||
+          this.props.isReadingRuler ||
+          this.props.isSpeedReading) &&
+          !isReadingRawPDF(this.props.currentBook)) ||
+        this.props.isMergeWord ? null : this.props.currentBook.key ? (
           <Background />
         ) : null}
       </>

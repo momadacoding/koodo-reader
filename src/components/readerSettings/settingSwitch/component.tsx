@@ -5,7 +5,7 @@ import { ConfigService } from "../../../assets/lib/kookit-extra-browser.min";
 import { readerSettingList } from "../../../constants/settingList";
 import { wordFrequencyList } from "../../../constants/dropdownList";
 import toast from "react-hot-toast";
-import { detectLocalLanguage } from "../../../utils/common";
+import { detectLocalLanguage, isReadingRawPDF } from "../../../utils/common";
 import BookUtil from "../../../utils/file/bookUtil";
 import SliderList from "../sliderList";
 
@@ -17,7 +17,7 @@ const readingRulerSliderConfigs = [
     minLabel: "0",
     maxLabel: "20",
     step: 1,
-    title: "Line height",
+    title: "Reading ruler height",
     isPDF: false,
     defaultValue: 3,
   },
@@ -30,7 +30,21 @@ const readingRulerSliderConfigs = [
     step: 0.05,
     title: "Background opacity",
     isPDF: false,
-    defaultValue: 0.5,
+    defaultValue: 0.6,
+  },
+];
+
+const speedReadingSliderConfigs = [
+  {
+    maxValue: 900,
+    minValue: 100,
+    mode: "speedReadingSpeed",
+    minLabel: "100",
+    maxLabel: "900",
+    step: 50,
+    title: "Reading speed (WPM)",
+    isPDF: false,
+    defaultValue: 300,
   },
 ];
 class SettingSwitch extends React.Component<
@@ -54,6 +68,8 @@ class SettingSwitch extends React.Component<
       isKeepPDFBackground:
         ConfigService.getReaderConfig("isKeepPDFBackground") === "yes",
       isAllowScript: ConfigService.getReaderConfig("isAllowScript") === "yes",
+      isShowTotalPage:
+        ConfigService.getReaderConfig("isShowTotalPage") === "yes",
       isStartFromEven:
         ConfigService.getReaderConfig("isStartFromEven") === "yes",
       isHideBackground:
@@ -69,7 +85,11 @@ class SettingSwitch extends React.Component<
       readingRulerLineHeight:
         ConfigService.getReaderConfig("readingRulerLineHeight") || "3",
       readingRulerBackgroundOpacity:
-        ConfigService.getReaderConfig("readingRulerBackgroundOpacity") || "0.3",
+        ConfigService.getReaderConfig("readingRulerBackgroundOpacity") || "0.6",
+      isSpeedReading: ConfigService.getReaderConfig("isSpeedReading") === "yes",
+      speedReadingSpeed:
+        ConfigService.getReaderConfig("speedReadingSpeed") || "300",
+      isMergeWord: ConfigService.getReaderConfig("isMergeWord") === "yes",
       isWordDefinition: ConfigService.getAllListConfig(
         "wordDefinitionBooks"
       ).includes(props.currentBook?.key),
@@ -132,6 +152,40 @@ class SettingSwitch extends React.Component<
     );
 
     toast(this.props.t("Change successful"));
+  };
+
+  exclusiveModeNames = [
+    "isParagraphMode",
+    "isReadingRuler",
+    "isSpeedReading",
+  ] as const;
+
+  handleExclusiveOff = (
+    enabledName: (typeof this.exclusiveModeNames)[number]
+  ) => {
+    const exclusiveHandlers: Record<
+      (typeof this.exclusiveModeNames)[number],
+      (value: boolean) => void
+    > = {
+      isParagraphMode: this.props.handleParagraphMode,
+      isReadingRuler: this.props.handleReadingRuler,
+      isSpeedReading: this.props.handleSpeedReading,
+    };
+    const offNames = this.exclusiveModeNames.filter(
+      (name) => name !== enabledName && this.state[name]
+    );
+    if (offNames.length === 0) return;
+    offNames.forEach((name) => {
+      ConfigService.setReaderConfig(name, "no");
+      exclusiveHandlers[name](false);
+    });
+    this.setState((prevState) => {
+      const nextState = { ...prevState };
+      offNames.forEach((name) => {
+        nextState[name] = false;
+      });
+      return nextState;
+    });
   };
   render() {
     return (
@@ -422,6 +476,9 @@ class SettingSwitch extends React.Component<
             className="single-control-switch"
             onClick={() => {
               const next = !this.state.isReadingRuler;
+              if (next) {
+                this.handleExclusiveOff("isReadingRuler");
+              }
               this.setState({ isReadingRuler: next });
               ConfigService.setReaderConfig(
                 "isReadingRuler",
@@ -439,7 +496,7 @@ class SettingSwitch extends React.Component<
                 ) {
                   ConfigService.setReaderConfig(
                     "readingRulerBackgroundOpacity",
-                    "0.3"
+                    "0.6"
                   );
                 }
               }
@@ -470,14 +527,58 @@ class SettingSwitch extends React.Component<
           readingRulerSliderConfigs.map((item) => (
             <SliderList key={item.mode} {...{ item }} />
           ))}
+        <div className="single-control-switch-container" key="isSpeedReading">
+          <span className="single-control-switch-title">
+            <Trans>Enable speed reading</Trans>
+          </span>
+          <span
+            className="single-control-switch"
+            onClick={() => {
+              const next = !this.state.isSpeedReading;
+              if (next) {
+                this.handleExclusiveOff("isSpeedReading");
+              }
+              this.setState({ isSpeedReading: next });
+              ConfigService.setReaderConfig(
+                "isSpeedReading",
+                next ? "yes" : "no"
+              );
+              this.props.handleSpeedReading(next);
+              if (next) {
+                if (!ConfigService.getReaderConfig("speedReadingSpeed")) {
+                  ConfigService.setReaderConfig("speedReadingSpeed", "300");
+                }
+              }
+              toast(this.props.t("Change successful"));
+              setTimeout(async () => {
+                await this.props.renderBookFunc();
+              }, 500);
+            }}
+            style={this.state.isSpeedReading ? {} : { opacity: 0.6 }}
+          >
+            <span
+              className="single-control-button"
+              style={
+                !this.state.isSpeedReading
+                  ? {
+                      transform: "translateX(0px)",
+                      transition: "transform 0.5s ease",
+                    }
+                  : {
+                      transform: "translateX(20px)",
+                      transition: "transform 0.5s ease",
+                    }
+              }
+            ></span>
+          </span>
+        </div>
+        {this.state.isSpeedReading &&
+          speedReadingSliderConfigs.map((item) => (
+            <SliderList key={item.mode} {...{ item }} />
+          ))}
         {readerSettingList
           .filter((item) => {
-            if (
-              this.props.currentBook.format === "PDF" &&
-              !ConfigService.getAllListConfig("convertPDFBooks").includes(
-                this.props.currentBook.key
-              )
-            ) {
+            if (isReadingRawPDF(this.props.currentBook)) {
               return item.isPDF;
             }
             return true;
@@ -513,11 +614,6 @@ class SettingSwitch extends React.Component<
                     this._handleChange(propName);
                   } else if (propName === "isShowPageBorder") {
                     this.props.handleShowBorder(!this.state.isShowPageBorder);
-                    if (!this.state.isShowPageBorder) {
-                      this.props.handleHideBackground(true);
-                      this.handleChange("isHideBackground");
-                    }
-
                     this.handleChange("isShowPageBorder");
                   } else if (propName === "isAllowScript") {
                     this.handleChange(propName);
@@ -525,11 +621,18 @@ class SettingSwitch extends React.Component<
                       BookUtil.reloadBooks(this.props.currentBook);
                     }, 500);
                   } else if (propName === "isParagraphMode") {
-                    this.props.handleParagraphMode(!this.state.isParagraphMode);
+                    const next = !this.state.isParagraphMode;
+                    if (next) {
+                      this.handleExclusiveOff("isParagraphMode");
+                    }
+                    this.props.handleParagraphMode(next);
                     this.handleChange(propName);
                     setTimeout(async () => {
                       await this.props.renderBookFunc();
                     }, 500);
+                  } else if (propName === "isMergeWord") {
+                    this.props.handleMergeWord(!this.state.isMergeWord);
+                    this._handleChange(propName);
                   } else if (propName in renderProps) {
                     renderProps[propName]!(!this.state[propName]);
                     this.handleChange(propName);
