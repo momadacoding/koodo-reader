@@ -1,8 +1,6 @@
+import { describe, expect, it } from "vitest";
 import { mergeLocaleWithAcornyOverlay } from "./i18n";
 
-declare const describe: any;
-declare const it: any;
-declare const expect: any;
 
 describe("i18n", () => {
   it("merges Acorny locale overlay without mutating the base locale", () => {

@@ -13,6 +13,7 @@ import { isElectron } from "react-device-detect";
 import JSZip from "jszip";
 import { LocalFileManager } from "./localFile";
 import CoverUtil from "./coverUtil";
+import { BACKUP_SKIP_CONFIG_KEYS } from "./configUtil";
 declare var window: any;
 
 const VALID_BOOK_FORMATS = new Set([
@@ -23,12 +24,23 @@ const VALID_BOOK_FORMATS = new Set([
   "azw",
   "txt",
   "fb2",
+  "umd",
+  "chm",
   "cbr",
   "cbz",
   "cbt",
   "cb7",
+  "pptx",
+  "ppt",
+  "xps",
+  "oxps",
+  "djvu",
+  "djv",
+  "ofd",
   "md",
   "docx",
+  "doc",
+  "rtf",
   "html",
   "xhtml",
   "htm",
@@ -45,14 +57,7 @@ const isValidBookKey = (key: string) =>
   key !== "." &&
   key !== "..";
 
-const VALID_COVER_EXTS = new Set([
-  "jpg",
-  "jpeg",
-  "png",
-  "webp",
-  "gif",
-  "bmp",
-]);
+const VALID_COVER_EXTS = new Set(["jpg", "jpeg", "png", "webp", "gif", "bmp"]);
 
 const mergeRecords = (localRecords: any[], backupRecords: any[]): any[] => {
   const recordMap = new Map(localRecords.map((r) => [r.key, r]));
@@ -135,6 +140,9 @@ export const restoreFromBrowser = async (): Promise<
               for (const key in config) {
                 if (typeof config[key] !== "string") {
                   console.warn("Skipping non-string config value:", key);
+                  continue;
+                }
+                if (BACKUP_SKIP_CONFIG_KEYS.includes(key)) {
                   continue;
                 }
                 ConfigService.setItem(key, config[key]);
@@ -313,7 +321,12 @@ export const restoreFromSnapshot = async (fileName: string) => {
     if (configData) {
       try {
         const config = JSON.parse(new TextDecoder().decode(configData));
-        for (const key in config) ConfigService.setItem(key, config[key]);
+        for (const key in config) {
+          if (BACKUP_SKIP_CONFIG_KEYS.includes(key)) {
+            continue;
+          }
+          ConfigService.setItem(key, config[key]);
+        }
       } catch (error) {
         console.error("restore config error:", error);
       }
@@ -354,12 +367,6 @@ export const restoreFromfilePath = async (filePath: string) => {
   } finally {
     ipcRenderer.removeListener("restore-progress", progressListener);
   }
-  console.info(
-    "restoreFromfilePath result:",
-    result,
-    !result || result.ok !== true,
-    result && result.isNewBackup === false
-  );
 
   if (!result || result.ok !== true) {
     if (result && result.isNewBackup === false) {
@@ -402,6 +409,9 @@ export const restoreFromfilePath = async (filePath: string) => {
         for (const key in config) {
           if (typeof config[key] !== "string") {
             console.warn("Skipping non-string config value:", key);
+            continue;
+          }
+          if (BACKUP_SKIP_CONFIG_KEYS.includes(key)) {
             continue;
           }
           ConfigService.setItem(key, config[key]);
@@ -497,9 +507,7 @@ export const unzipOldBook = async (zipEntries: any): Promise<boolean> => {
       resolved === resolvedBase ||
       resolved.startsWith(resolvedBase + separator);
     if (!inside) {
-      throw new Error(
-        "Restore destination path is outside the book directory"
-      );
+      throw new Error("Restore destination path is outside the book directory");
     }
     return resolved;
   };

@@ -1,13 +1,8 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   buildAcornyHighlight,
   syncNoteToAcorny,
 } from "./acornySync";
-
-declare const describe: any;
-declare const beforeEach: any;
-declare const it: any;
-declare const expect: any;
-declare const jest: any;
 
 const sampleNote = {
   text: "Call me Ishmael.",
@@ -18,16 +13,16 @@ const sampleNote = {
 
 describe("acornySync", () => {
   const createEnabledConfig = () => ({
-    getReaderConfig: jest.fn((key: string) =>
+    getReaderConfig: vi.fn((key: string) =>
       key === "isEnableAcornySync" ? "yes" : ""
     ),
-    getObjectConfig: jest.fn(() => ({
+    getObjectConfig: vi.fn(() => ({
       accessToken: "acorny-token",
     })),
   });
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("builds a Readwise-compatible highlight for Acorny", () => {
@@ -47,7 +42,7 @@ describe("acornySync", () => {
   });
 
   it("posts enabled notes to Acorny's Readwise-compatible endpoint", async () => {
-    const fetcher = jest.fn().mockResolvedValue({ ok: true });
+    const fetcher = vi.fn().mockResolvedValue({ ok: true });
     const enabledConfig = createEnabledConfig();
 
     await expect(
@@ -78,10 +73,10 @@ describe("acornySync", () => {
   });
 
   it("does not post when Acorny sync is disabled", async () => {
-    const fetcher = jest.fn();
+    const fetcher = vi.fn();
     const config = {
-      getReaderConfig: jest.fn(() => "no"),
-      getObjectConfig: jest.fn(),
+      getReaderConfig: vi.fn(() => "no"),
+      getObjectConfig: vi.fn(),
     };
 
     await expect(
@@ -92,9 +87,9 @@ describe("acornySync", () => {
   });
 
   it("returns false when Acorny rejects the request", async () => {
-    const fetcher = jest.fn().mockResolvedValue({ ok: false, status: 401 });
+    const fetcher = vi.fn().mockResolvedValue({ ok: false, status: 401 });
     const enabledConfig = createEnabledConfig();
-    const consoleError = jest.spyOn(console, "error").mockImplementation();
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
 
     await expect(
       syncNoteToAcorny(sampleNote, "Moby Dick", "", enabledConfig, fetcher)
