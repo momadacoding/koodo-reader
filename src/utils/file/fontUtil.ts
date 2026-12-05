@@ -57,6 +57,18 @@ class FontUtil {
     return ["ttf", "otf", "woff"].includes(ext.toLowerCase());
   }
 
+  // Chromium rejects fonts that fail the OpenType sanitizer, and such a font
+  // can never be rendered, so never install one in the first place.
+  static async isValidFont(buffer: ArrayBuffer): Promise<boolean> {
+    try {
+      const font = new FontFace("font-validation", buffer);
+      await font.load();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   static isCustomFont(value: string): boolean {
     if (!value || value === "Built-in font") return false;
     if (value.startsWith('"')) return false;
@@ -106,7 +118,9 @@ class FontUtil {
       const file = files.find((f) => f.startsWith(fontKey + "."));
       if (!file) return null;
       const buf: Buffer = fs.readFileSync(path.join(dir, file));
-      return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+      const arrayBuffer = new ArrayBuffer(buf.byteLength);
+      new Uint8Array(arrayBuffer).set(buf);
+      return arrayBuffer;
     }
 
     if (ConfigService.getItem("isUseLocal") === "yes") {
@@ -251,7 +265,7 @@ class FontUtil {
     const response = await fetch(url, {
       headers: {
         "Cache-Control": "no-transform",
-        "Accept-Encoding": "identity",
+        Range: "bytes=0-",
       },
     });
     if (!response.ok) return false;
@@ -260,6 +274,7 @@ class FontUtil {
     const reader = response.body?.getReader();
     if (!reader) {
       const buffer = await response.arrayBuffer();
+      if (!(await this.isValidFont(buffer))) return false;
       await this.saveFont(font.id, buffer, "ttf");
       const label =
         i18n.t(font.fontName) +
@@ -283,7 +298,7 @@ class FontUtil {
         chunks.push(value);
         received += value.length;
         if (contentLength > 0 && onProgress) {
-          onProgress(received / contentLength);
+          onProgress(Math.min(received / contentLength, 1));
         }
       }
     }
@@ -295,6 +310,7 @@ class FontUtil {
       offset += chunk.length;
     }
 
+    if (!(await this.isValidFont(buffer.buffer))) return false;
     await this.saveFont(font.id, buffer.buffer, "ttf");
     const label =
       i18n.t(font.fontName) +

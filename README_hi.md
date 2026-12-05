@@ -42,8 +42,14 @@
   - डीआरएम मुक्त मोबिपॉकेट (**.mobi**) और Kindle (**.azw3**, **.azw**)
   - प्लेन टेक्स्ट (**.txt**)
   - उपन्यास पुस्तक (**.fb2**)
+  - UMD ebook (**.umd**)
   - हास्य पुस्तक पुरालेख (**.cbr**, **.cbz**, **.cbt**, **.cb7**)
-  - रिच टेक्स्ट (**.md**, **.docx**)
+  - PowerPoint प्रस्तुति (**.pptx**, **.ppt**)
+  - XPS दस्तावेज़ (**.xps**, **.oxps**)
+  - DjVu दस्तावेज़ (**.djvu**, **.djv**)
+  - OFD दस्तावेज़ (**.ofd**)
+  - CAJ दस्तावेज़ (**.caj**, आयात के समय PDF में परिवर्तित)
+  - रिच टेक्स्ट (**.md**, **.docx**, **.doc**, **.rtf**)
   - हाइपरटेक्सट (**.html**, **.xml**, **.xhtml**, **.mhtml**, **.htm**)
 - प्लेटफार्म: **Windows**, **macOS**, **Linux** and **Web**
 - अपना डेटा यहां सहेजें **OneDrive**, **Google Drive**, **Dropbox**, **iCloud**, **Yandex Disk**, **FTP**, **SFTP**, **SMB**, **WebDAV**, **S3**, **S3 Compatible**
@@ -86,55 +92,56 @@ flatpak install flathub io.github.troyeguo.koodo-reader
 sudo snap install koodo-reader
 ```
 
-- होमब्रू के साथ इंस्टॉल करें:
-
-```shell
-brew install --cask koodo-reader
-```
-
 - डॉकर के साथ इंस्टॉल करें:
 
 [Installation Guide](https://koodoreader.com/en/deploy-docker)
 
 ## स्क्रीनशॉट
 
-<div align="center">
-  <b>पुस्तक सूची</b>
-  <br/>
-  <br/>
-  <kbd><img src="https://dl.koodoreader.com/screenshots/1.png" width="800px"></kbd>
-  <br/>
-  <br/>
-  <b>पुस्तक प्रदर्शन</b>
-  <br/>
-  <br/>
-  <kbd><img src="https://dl.koodoreader.com/screenshots/5.png" width="800px"></kbd>
-  <br/>
-  <br/>
-  <b>सूची मोड</b>
-  <br/>
-  <br/>
-  <kbd><img src="https://dl.koodoreader.com/screenshots/2.png" width="800px"></kbd>
-  <br/>
-  <br/>
-  <b>कवर मोड</b>
-  <br/>
-  <br/>
-  <kbd><img src="https://dl.koodoreader.com/screenshots/3.png" width="800px"></kbd>
-  <br/>
-  <br/>
-  <b>पाठक मेनू</b>
-  <br/>
-  <br/>
-  <kbd><img src="https://dl.koodoreader.com/screenshots/6.png" width="800px"></kbd>
-  <br/>
-  <br/>
-  <b>डार्क मोड</b>
-  <br/>
-  <br/>
-  <kbd><img src="https://dl.koodoreader.com/screenshots/4.png" width="800px"></kbd>
-  <br/>
-</div>
+<table align="center" width="100%">
+  <tr>
+    <td align="center" width="50%">
+      <b>पुस्तक सूची</b>
+      <br/>
+      <br/>
+      <kbd><img src="https://dl.koodoreader.com/screenshots/1.png" width="100%"></kbd>
+    </td>
+    <td align="center" width="50%">
+      <b>पुस्तक प्रदर्शन</b>
+      <br/>
+      <br/>
+      <kbd><img src="https://dl.koodoreader.com/screenshots/5.png" width="100%"></kbd>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <b>सूची मोड</b>
+      <br/>
+      <br/>
+      <kbd><img src="https://dl.koodoreader.com/screenshots/2.png" width="100%"></kbd>
+    </td>
+    <td align="center" width="50%">
+      <b>कवर मोड</b>
+      <br/>
+      <br/>
+      <kbd><img src="https://dl.koodoreader.com/screenshots/3.png" width="100%"></kbd>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <b>पाठक मेनू</b>
+      <br/>
+      <br/>
+      <kbd><img src="https://dl.koodoreader.com/screenshots/6.png" width="100%"></kbd>
+    </td>
+    <td align="center" width="50%">
+      <b>डार्क मोड</b>
+      <br/>
+      <br/>
+      <kbd><img src="https://dl.koodoreader.com/screenshots/4.png" width="100%"></kbd>
+    </td>
+  </tr>
+</table>
 
 ## विकास
 

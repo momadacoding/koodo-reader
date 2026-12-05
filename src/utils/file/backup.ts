@@ -63,6 +63,10 @@ export const backup = async (service: string): Promise<BackupResult> => {
     if (service === "local") {
       return "success";
     } else {
+      // 打包完成后还需要上传云端，切换提示避免一直停在 “Backup... (100%)”
+      toast.loading(i18n.t("Uploading, please wait"), {
+        id: "backup",
+      });
       let tokenConfig = await getCloudConfig(service);
 
       return (await ipcRenderer.invoke("cloud-upload", {
@@ -185,8 +189,13 @@ export const backupFromPath = async (
   const fs = window.electronAPI.fs;
   const ipcRenderer = window.electronAPI;
 
-  if (!fs.existsSync(targetPath)) {
-    fs.mkdirSync(targetPath, { recursive: true });
+  try {
+    if (!fs.existsSync(targetPath)) {
+      fs.mkdirSync(targetPath, { recursive: true });
+    }
+  } catch (error) {
+    toast.error(error instanceof Error ? error.message : String(error));
+    return false;
   }
 
   await backupToConfigJson();
@@ -291,21 +300,6 @@ export const backupToConfigJson = async () => {
     "utf-8"
   );
 };
-export const backupToSyncJson = async () => {
-  let syncStr = JSON.stringify(await ConfigUtil.dumpConfig("sync"));
-  const fs = window.electronAPI.fs;
-  const path = window.electronAPI.path;
-  const dataPath = getStorageLocation() || "";
-  if (!fs.existsSync(path.join(dataPath, "config"))) {
-    fs.mkdirSync(path.join(dataPath, "config"), { recursive: true });
-  }
-  fs.writeFileSync(
-    path.join(dataPath, "config", "sync.json"),
-    syncStr,
-    "utf-8"
-  );
-};
-
 export const zipBook = (zip: any) => {
   return new Promise<boolean>(async (resolve) => {
     let books = await DatabaseService.getAllRecords("books");

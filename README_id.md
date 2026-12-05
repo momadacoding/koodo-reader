@@ -43,8 +43,14 @@
   - Format bebas DRM (**.mobi**) dan Kindle (**.azw3**, **.azw**)
   - Teks biasa (**.txt**)
   - FictionBook (**.fb2**)
+  - UMD ebook (**.umd**)
   - Arsip komik (**.cbr**, **.cbz**, **.cbt**, **.cb7**)
-  - Teks kaya (**.md**, **.docx**)
+  - Presentasi PowerPoint (**.pptx**, **.ppt**)
+  - Dokumen XPS (**.xps**, **.oxps**)
+  - Dokumen DjVu (**.djvu**, **.djv**)
+  - Dokumen OFD (**.ofd**)
+  - Dokumen CAJ (**.caj**, dikonversi ke PDF saat diimpor)
+  - Teks kaya (**.md**, **.docx**, **.doc**, **.rtf**)
   - Hiperteks (**.html**, **.xml**, **.xhtml**, **.mhtml**, **.htm**)
 - Platform yang didukung: **Windows**, **macOS**, **Linux**, dan **Web**
 - Simpan data Anda di **OneDrive**, **Google Drive**, **Dropbox**, **iCloud**, **Yandex Disk**, **FTP**, **SFTP**, **WebDAV**, **SMB**, **S3**, **S3 Compatible**
@@ -87,56 +93,56 @@ flatpak install flathub io.github.troyeguo.koodo-reader
 sudo snap install koodo-reader
 ```
 
-- Instal dengan Homebrew:
-
-```shell
-brew install --cask koodo-reader
-```
-
 - Instal dengan Docker:
 
 [Installation Guide](https://koodoreader.com/en/deploy-docker)
 
 ## Tangkapan Layar
 
-<div align="center">
-  <b>Daftar buku</b>
-  <br/>
-  <br/>
-  <kbd><img src="https://dl.koodoreader.com/screenshots/1.png" width="800px"></kbd>
-  <br/>
-  <br/>
-  <b>tampilan buku</b>
-  <br/>
-  <br/>
-  <kbd><img src="https://dl.koodoreader.com/screenshots/5.png" width="800px"></kbd>
-  <br/>
-  <br/>
-  <b>Mode daftar</b>
-  <br/>
-  <br/>
-  <kbd><img src="https://dl.koodoreader.com/screenshots/2.png" width="800px"></kbd>
-  <br/>
-  <br/>
-  <b>Mode sampul</b>
-  <br/>
-  <br/>
-  <kbd><img src="https://dl.koodoreader.com/screenshots/3.png" width="800px"></kbd>
-  <br/>
-  <br/>
-  <b>Opsi membaca</b>
-  <br/>
-  <br/>
-  <kbd><img src="https://dl.koodoreader.com/screenshots/6.png" width="800px"></kbd>
-  <br/>
-  <br/>
-  <b>Mode gelap dan warna tema</b>
-  <br/>
-  <br/>
-  <kbd><img src="https://dl.koodoreader.com/screenshots/4.png" width="800px"></kbd>
-  <br/>
-  <br/>
-</div>
+<table align="center" width="100%">
+  <tr>
+    <td align="center" width="50%">
+      <b>Daftar buku</b>
+      <br/>
+      <br/>
+      <kbd><img src="https://dl.koodoreader.com/screenshots/1.png" width="100%"></kbd>
+    </td>
+    <td align="center" width="50%">
+      <b>tampilan buku</b>
+      <br/>
+      <br/>
+      <kbd><img src="https://dl.koodoreader.com/screenshots/5.png" width="100%"></kbd>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <b>Mode daftar</b>
+      <br/>
+      <br/>
+      <kbd><img src="https://dl.koodoreader.com/screenshots/2.png" width="100%"></kbd>
+    </td>
+    <td align="center" width="50%">
+      <b>Mode sampul</b>
+      <br/>
+      <br/>
+      <kbd><img src="https://dl.koodoreader.com/screenshots/3.png" width="100%"></kbd>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <b>Opsi membaca</b>
+      <br/>
+      <br/>
+      <kbd><img src="https://dl.koodoreader.com/screenshots/6.png" width="100%"></kbd>
+    </td>
+    <td align="center" width="50%">
+      <b>Mode gelap dan warna tema</b>
+      <br/>
+      <br/>
+      <kbd><img src="https://dl.koodoreader.com/screenshots/4.png" width="100%"></kbd>
+    </td>
+  </tr>
+</table>
 
 ## Pengembangan
 

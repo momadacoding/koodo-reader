@@ -89,15 +89,49 @@ jobs:
 
           if git merge-base --is-ancestor upstream/dev HEAD; then
             echo "dev already contains upstream/dev"
-          else
-            git merge --no-ff --no-commit upstream/dev || {
-              echo "Merge failed; resolve conflicts manually"
-              git status --short
-              exit 1
-            }
-            git restore --source=HEAD --staged --worktree .github/workflows
-            git commit --allow-empty -m "Merge upstream $upstream_tag"
+            exit 0
           fi
+
+          # Detect an upstream history rewrite: the upstream commit we merged
+          # last time must still be an ancestor of upstream/dev. If it is not,
+          # git only finds an ancient merge base and reports hundreds of
+          # add/add conflicts, so fail early with a clear message instead.
+          # No --first-parent: a manual sync merged through a PR sits on the
+          # PR side of dev's history.
+          last_merge="$(git log --merges --format=%H \
+            --grep='^Merge upstream' -n 1 HEAD)"
+          if [ -n "$last_merge" ]; then
+            last_upstream="$(git rev-parse "$last_merge^2")"
+            if ! git merge-base --is-ancestor "$last_upstream" upstream/dev; then
+              echo "::error::Upstream history appears to have been rewritten:" \
+                "$last_upstream (merged in $last_merge) is no longer an" \
+                "ancestor of upstream/dev. Re-link the histories manually" \
+                "(merge -s ours the rewritten equivalent commit) before syncing."
+              exit 1
+            fi
+          fi
+
+          # Our workflow files always win. `git restore` refuses unmerged
+          # paths, so clear the directory from index and worktree first,
+          # then put back exactly what HEAD has.
+          keep_our_workflows() {
+            git rm -r -q --cached --ignore-unmatch .github/workflows
+            rm -rf .github/workflows
+            git checkout HEAD -- .github/workflows
+          }
+
+          git merge --no-ff --no-commit upstream/dev || true
+          if ! git rev-parse -q --verify MERGE_HEAD >/dev/null; then
+            echo "::error::git merge did not start (see output above)"
+            exit 1
+          fi
+          keep_our_workflows
+          if [ -n "$(git diff --name-only --diff-filter=U)" ]; then
+            echo "::error::Merge failed; resolve conflicts manually"
+            git diff --name-only --diff-filter=U
+            exit 1
+          fi
+          git commit --allow-empty -m "Merge upstream $upstream_tag"
 
       - name: Push synced dev
         if: steps.decide.outputs.should_build == 'true'
