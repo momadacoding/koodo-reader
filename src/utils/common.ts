@@ -211,6 +211,73 @@ export const vexComfirmAsync = (
     });
   });
 };
+/**
+ * Warn new web users that browser cache storage may be cleared by the system.
+ * Resolves true when storing in the browser cache may proceed, false when the
+ * user wants to go back to the storage location selection.
+ */
+export const confirmBrowserStorageWarningAsync = async (
+  isChoosingBrowserStorage = false
+): Promise<boolean> => {
+  if (
+    isElectron ||
+    ConfigService.getItem("isNewUser") !== "yes" ||
+    ConfigService.getItem("isStorageWarningShown") === "yes"
+  ) {
+    return true;
+  }
+  await sleep(1000);
+  const message =
+    "Your data is stored in the browser cache and may be cleared by the system at any time. To reduce the risk of data loss, please download the desktop app, or switch to a Chromium-based browser such as Chrome or Edge and save your data in a local folder.";
+  if (isChoosingBrowserStorage) {
+    const reconsider = await vexComfirmAsync(
+      message,
+      "Think about it",
+      "Still insist"
+    );
+    if (reconsider) {
+      // Keep the warning for the next attempt, the user has not decided yet.
+      return false;
+    }
+  } else {
+    // Downloading the desktop app opens the download page but keeps the
+    // warning open; only clicking "I understand" acknowledges it.
+    const acknowledged = await new Promise<boolean>((resolve) => {
+      window.vex.dialog.open({
+        unsafeMessage: i18n.t(message),
+        contentClassName: "custom-confirm-width",
+        buttons: [
+          {
+            text: i18n.t("Download desktop app"),
+            type: "button",
+            className: "vex-dialog-button-primary",
+            click: function () {
+              openExternalUrl(
+                getWebsiteUrl() + getWebsiteLang() + "/download?version=stable"
+              );
+            },
+          },
+          {
+            text: i18n.t("I understand"),
+            type: "submit",
+            className: "vex-dialog-button-secondary",
+            click: function (this: { value?: boolean }) {
+              this.value = true;
+            },
+          },
+        ],
+        callback: (value) => {
+          resolve(Boolean(value));
+        },
+      });
+    });
+    if (!acknowledged) {
+      return true;
+    }
+  }
+  ConfigService.setItem("isStorageWarningShown", "yes");
+  return true;
+};
 const NAMESPACE = "__KOODO_EXTENSION__";
 
 export type KoodoExtensionInfo = {
@@ -705,6 +772,104 @@ export const initExternalLinkGuard = () => {
 };
 
 /**
+ * Element names a dictionary is allowed to invent. MDict entries are full of
+ * custom tags (<dp>, <ranks>, <ri>, <t>, <itb>, ...) that carry the layout via
+ * the dictionary's own stylesheet. They are inert, but DOMPurify's allowlist
+ * drops them - and with the wrappers gone the stylesheet selectors no longer
+ * match, so entries render as one plain run of text.
+ *
+ * Anything that can execute, load, submit or restyle the document is excluded.
+ */
+const DICT_EXTRA_TAG_DENYLIST = new Set([
+  "script",
+  "style",
+  "link",
+  "meta",
+  "base",
+  "title",
+  "head",
+  "html",
+  "body",
+  "iframe",
+  "frame",
+  "frameset",
+  "object",
+  "embed",
+  "applet",
+  "param",
+  "form",
+  "input",
+  "button",
+  "select",
+  "option",
+  "optgroup",
+  "textarea",
+  "keygen",
+  "isindex",
+  "template",
+  "noscript",
+  "slot",
+  "svg",
+  "math",
+]);
+
+const DICT_TAG_NAME = /^[a-z][a-z0-9-]*$/;
+const DICT_ATTR_NAME = /^[a-z][a-z0-9-]*$/;
+
+/**
+ * Attributes a dictionary may add to its markup. DOMPurify already keeps the
+ * presentational ones (align, width, bgcolor, nowrap, ...), but it drops
+ * anything it does not recognise - and dictionaries use their own hooks such as
+ * `sid`, `mid`, `addr` or `para`, which their stylesheets and scripts target.
+ *
+ * Navigation, submission and code attributes stay out of the allow list.
+ */
+const DICT_EXTRA_ATTR_DENYLIST = new Set([
+  "style",
+  "href",
+  "src",
+  "srcset",
+  "target",
+  "srcdoc",
+  "action",
+  "formaction",
+  "method",
+  "enctype",
+  "http-equiv",
+  "is",
+  "xmlns",
+]);
+
+type DictMarkup = { tags: string[]; attrs: string[] };
+
+/**
+ * Tags and attributes used by a dictionary entry. Parsing goes through an inert
+ * <template>, so nothing in the markup is executed, loaded or applied.
+ */
+const collectDictionaryMarkup = (html: string): DictMarkup => {
+  const tags = new Set<string>();
+  const attrs = new Set<string>();
+  if (typeof document === "undefined") return { tags: [], attrs: [] };
+
+  const template = document.createElement("template");
+  template.innerHTML = html;
+  for (const element of template.content.querySelectorAll("*")) {
+    const tag = element.localName;
+    if (DICT_TAG_NAME.test(tag) && !DICT_EXTRA_TAG_DENYLIST.has(tag)) {
+      tags.add(tag);
+    }
+    for (const attribute of element.attributes) {
+      const name = attribute.name.toLowerCase();
+      if (!DICT_ATTR_NAME.test(name)) continue;
+      if (name.startsWith("on")) continue;
+      if (DICT_EXTRA_ATTR_DENYLIST.has(name)) continue;
+      attrs.add(name);
+    }
+  }
+  return { tags: [...tags], attrs: [...attrs] };
+};
+
+/**
  * Sanitize untrusted rich text that is rendered inside the application document.
  *
  * DOMPurify does not sanitize CSS: <style> elements and style attributes
@@ -714,12 +879,40 @@ export const initExternalLinkGuard = () => {
  * Do not use this for HTML written into an isolated book file or iframe,
  * where book styles must be preserved.
  */
-export const sanitizeUnsafeHtml = (html: string, config?: Config): string =>
-  DOMPurify.sanitize(html, {
+export const sanitizeUnsafeHtml = (
+  html: string,
+  config?: Config,
+  options?: {
+    allowInlineStyle?: boolean;
+    allowStyleTag?: boolean;
+    allowUnknownTags?: boolean;
+  }
+): string => {
+  const dictionaryMarkup = options?.allowUnknownTags
+    ? collectDictionaryMarkup(html)
+    : { tags: [], attrs: [] };
+  const configuredTags = config?.ADD_TAGS;
+  const configuredAttrs = config?.ADD_ATTR;
+  return DOMPurify.sanitize(html, {
     ...config,
-    FORBID_TAGS: ["style", ...(config?.FORBID_TAGS ?? [])],
-    FORBID_ATTR: ["style", ...(config?.FORBID_ATTR ?? [])],
+    ADD_TAGS: Array.isArray(configuredTags)
+      ? [...configuredTags, ...dictionaryMarkup.tags]
+      : configuredTags ?? dictionaryMarkup.tags,
+    ADD_ATTR: Array.isArray(configuredAttrs)
+      ? [...configuredAttrs, ...dictionaryMarkup.attrs]
+      : configuredAttrs ?? dictionaryMarkup.attrs,
+    // `allowStyleTag` is only for dictionary HTML: its stylesheet is scoped to
+    // the entry container, so the rules cannot reach the rest of the app.
+    FORBID_TAGS: [
+      ...(options?.allowStyleTag ? [] : ["style"]),
+      ...(config?.FORBID_TAGS ?? []),
+    ],
+    FORBID_ATTR: [
+      ...(options?.allowInlineStyle ? [] : ["style"]),
+      ...(config?.FORBID_ATTR ?? []),
+    ],
   });
+};
 
 export const getPageWidth = (
   readerMode: string,
@@ -881,8 +1074,9 @@ export const preCacheAllBooks = async (bookList: Book[]) => {
         isDarkMode: "no",
         isMobile: "no",
         password: getPdfPassword(selectedBook),
-        isScannedPDF:
-          selectedBook.description.indexOf("scanned") > -1 ? "yes" : "no",
+        isScannedPDF: selectedBook?.description?.includes("scanned")
+          ? "yes"
+          : "no",
         isKeepPDFBackground: "no",
         pageGap: ConfigService.getReaderConfig("pageGap"),
       },
@@ -1066,9 +1260,9 @@ export const getDefaultTransTarget = (langList) => {
   return langMap[langTarget || "English"];
 };
 export const WEBSITE_URL = "https://koodoreader.com/";
-export const CN_WEBSITE_URL = "https://koodoreader.cn/";
+export const CN_WEBSITE_URL = "https://koodoreader.com/";
 export const WEB_APP_URL = "https://web.koodoreader.com/";
-export const CN_WEB_APP_URL = "https://web.koodoreader.cn/";
+export const CN_WEB_APP_URL = "https://web.koodoreader.com/";
 export const WEBSITE_LANGS = [
   "zh",
   "en",
@@ -1081,19 +1275,26 @@ export const WEBSITE_LANGS = [
   "ru",
 ];
 export const getServerRegion = () => {
-  let isUseCN = false;
-  if (ConfigService.getItem("serverRegion")) {
-    isUseCN = ConfigService.getItem("serverRegion") === "china";
-  } else {
-    if (navigator.language && navigator.language === "zh-CN") {
-      isUseCN = true;
-    }
-    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    if (timeZone && ["Asia/Shanghai", "Asia/Urumqi"].includes(timeZone)) {
-      isUseCN = true;
-    }
+  const savedRegion = ConfigService.getItem("serverRegion");
+  if (savedRegion) {
+    return savedRegion === "china" ? "china" : "global";
   }
-  return isUseCN ? "china" : "global";
+  // 本地推断是同步的，一旦推断出来就立刻落盘，让首次调用成为唯一的决策点。
+  // 之前这里只推断不落盘，落盘发生在 handleFetchAuthed / handleFetchPlugins
+  // 的 await 之后、且硬编码为 "global"：token 还在但 ConfigService 被清空时，
+  // 按 locale 推断成 china 之后又被改写成 global，拿中国区签发的 refresh_token
+  // 去请求全球区接口，直接 401 invalid refresh token。
+  let isUseCN = false;
+  if (navigator.language && navigator.language === "zh-CN") {
+    isUseCN = true;
+  }
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  if (timeZone && ["Asia/Shanghai", "Asia/Urumqi"].includes(timeZone)) {
+    isUseCN = true;
+  }
+  const region = isUseCN ? "china" : "global";
+  ConfigService.setItem("serverRegion", region);
+  return region;
 };
 export const getWebsiteUrl = () => {
   return getServerRegion() === "china" ? CN_WEBSITE_URL : WEBSITE_URL;
@@ -2010,7 +2211,7 @@ export const langToName = (lang: string) => {
   if (!languageENMap["languages"][langCode]) {
     return lang;
   }
-  if (ConfigService.getReaderConfig("lang").startsWith("zh")) {
+  if ((ConfigService.getReaderConfig("lang") || "").startsWith("zh")) {
     return (
       languageCNMap["languages"][langCode] +
       (regionCode && languageCNMap["territories"][regionCode]
@@ -2139,22 +2340,27 @@ export const TEXT_COLORS = [
   "#2C2C2C",
 ];
 export const getDefaultOcrEngine = (currentBook: any) => {
+  const isScanned = !!currentBook?.description?.includes("scanned");
   const engine = ConfigService.getReaderConfig(
-    currentBook.description.indexOf("scanned") > -1
-      ? "scannedOcrEngine"
-      : "textOcrEngine"
+    isScanned ? "scannedOcrEngine" : "textOcrEngine"
   );
   if (engine) return engine;
-  if (currentBook.description.indexOf("scanned") > -1) {
+  if (isScanned) {
     return "paddle";
   } else {
     return "system-ocr";
   }
 };
-export const getOcrLangList = (engine: string) => {
+export const getOcrLangList = (engine: string, plugin?: Plugin) => {
   const pluginDefinition = getBuiltinPluginDefinition(engine);
-  if (pluginDefinition?.type === "ocr") {
-    const langList = pluginDefinition.langList;
+  // 内置 OCR 插件以目录定义为准，自定义 OCR 插件则由调用方传入已安装的记录
+  const langList =
+    pluginDefinition?.type === "ocr"
+      ? pluginDefinition.langList
+      : plugin?.type === "ocr"
+        ? plugin.langList
+        : undefined;
+  if (langList) {
     if (Array.isArray(langList)) {
       if (langList.length <= 1) {
         return [];
@@ -2167,7 +2373,7 @@ export const getOcrLangList = (engine: string) => {
     }
     if (
       Object.keys(langList).length <= 1 &&
-      !pluginDefinition.defaultConfig.language
+      !pluginDefinition?.defaultConfig.language
     ) {
       return [];
     }
@@ -2206,15 +2412,19 @@ export const getOcrLangList = (engine: string) => {
   }
   return list;
 };
-export const getDefaultOcrLang = (engine: string, currentBook: any) => {
+export const getDefaultOcrLang = (
+  engine: string,
+  currentBook: any,
+  plugin?: Plugin
+) => {
   const pluginDefinition = getBuiltinPluginDefinition(engine);
-  if (pluginDefinition?.type === "ocr") {
-    const pluginLangList = getOcrLangList(engine);
+  if (pluginDefinition?.type === "ocr" || plugin?.type === "ocr") {
+    const pluginLangList = getOcrLangList(engine, plugin);
     if (pluginLangList.length === 0) {
       return "";
     }
     const lang = ConfigService.getReaderConfig(
-      currentBook.description.indexOf("scanned") > -1
+      currentBook?.description?.includes("scanned")
         ? "scannedOcrLang"
         : "textOcrLang"
     );
@@ -2224,7 +2434,7 @@ export const getDefaultOcrLang = (engine: string, currentBook: any) => {
     return "";
   }
   const lang = ConfigService.getReaderConfig(
-    currentBook.description.indexOf("scanned") > -1
+    currentBook?.description?.includes("scanned")
       ? "scannedOcrLang"
       : "textOcrLang"
   );
@@ -2292,10 +2502,12 @@ export function getSubmenuPosition(
   menuHeight: number,
   viewport?: Viewport
 ): { left: number; top: number } {
-  const vh = (viewport || {
-    width: window.innerWidth,
-    height: window.innerHeight,
-  }).height;
+  const vh = (
+    viewport || {
+      width: window.innerWidth,
+      height: window.innerHeight,
+    }
+  ).height;
   const top =
     triggerTop + menuHeight + CONTEXT_MENU_MARGIN > vh
       ? triggerTop + triggerHeight - menuHeight
@@ -2492,7 +2704,7 @@ export const isReadingAidMode = (format: string, bookKey: string) => {
   );
 };
 export const getOfficialDictLang = () => {
-  const lang = ConfigService.getReaderConfig("lang");
+  const lang = ConfigService.getReaderConfig("lang") || "";
   if (lang.startsWith("zh")) {
     return "chs";
   } else if (lang.startsWith("ja")) {
@@ -2572,6 +2784,13 @@ export const clearOcrCache = (bookKey: string) => {
     console.error("Failed to clear ocr cache:", error);
   }
 };
+// “从右往左翻页”按书保存：记录开启该模式的书籍，与段落模式等阅读辅助开关一致
+export const isRevertDirectionBook = (bookKey?: string) => {
+  return (
+    !!bookKey &&
+    ConfigService.getAllListConfig("revertDirectionBooks").includes(bookKey)
+  );
+};
 export const isReadingRawPDF = (book: Book) => {
   return (
     book.format === "PDF" &&
@@ -2604,6 +2823,9 @@ export const isStartFromEvenSupported = (book: Book) => {
 };
 // PDF（原始版式）、漫画（CB 系列）、PPTX/PPT、XPS、OXPS、DjVu、OFD 共用多 iframe 分页结构
 export const isPaginatedBook = (book: Book) => {
+  if (!book || !book.format) {
+    return false;
+  }
   return (
     isReadingRawPDF(book) ||
     book.format.startsWith("CB") ||

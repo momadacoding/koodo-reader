@@ -301,7 +301,7 @@
   "Meticulously designed and built for Android and iOS": "با دقت برای اندروید و iOS طراحی و ساخته شده",
   "After three years of design and development, the mobile version of Koodo Reader is finally out": "پس از سه سال طراحی و توسعه، نسخه موبایل کودو ریدر سرانجام منتشر شد",
   "Synchronize books and reading progress across all your devices": "کتاب‌ها و پیشرفت خواندن را در تمام دستگاه‌هایتان همگام‌سازی کنید",
-  "Embark on your journey of exploration with Koodo Reader Pro": "سفر اکتشاف خود را با کودو ریدر پرو آغاز کنید",
+  "Embark on your journey of Koodo Reader Pro": "سفر خود را با کودو ریدر پرو آغاز کنید",
   "Continue with": "ادامه با {{label}}",
   "Manually enter login credentials": "وارد کردن دستی اطلاعات ورود",
   "By clicking continue, you acknowledge that you have carefully read and agree to accept Koodo Reader's Terms of Service and Privacy Policy": "با کلیک بر ادامه، شما تأیید می‌کنید که شرایط خدمات و سیاست حفظ حریم خصوصی کودو ریدر را با دقت خوانده و موافقت کرده‌اید",
@@ -319,7 +319,7 @@
   "Reset successful": "بازنشانی موفق بود",
   "Reset": "بازنشانی",
   "Close": "بستن",
-  "Set default sync option": "تنظیم گزینه همگام‌سازی پیش‌فرض",
+  "Default sync option": "گزینه همگام‌سازی پیش‌فرض",
   "Get device identifier": "دریافت شناسه دستگاه",
   "Sync failed": "همگام‌سازی ناموفق بود",
   "Previous page": "صفحه قبلی",
@@ -1017,7 +1017,7 @@
   "Proxy username": "نام کاربری پروکسی",
   "Proxy password": "رمز عبور پروکسی",
   "Test connection": "تست اتصال",
-  "SOCKS5 authentication is not supported for in-app requests; use HTTP proxy instead": "احراز هویت SOCKS5 برای درخواست‌های درون برنامه پشتیبانی نمی‌شود؛ به‌جای آن از پروکسی HTTP استفاده کنید",
+  "SOCKS5 authentication is not supported for some in-app requests; use HTTP proxy instead": "احراز هویت SOCKS5 برای درخواست‌های درون برنامه پشتیبانی نمی‌شود؛ به‌جای آن از پروکسی HTTP استفاده کنید",
   "Save failed": "ذخیره‌سازی ناموفق بود",
   "Please enter host and port": "لطفاً میزبان و پورت را وارد کنید",
   "TTS highlight style": "سبک هایلایت TTS",
@@ -1117,7 +1117,7 @@
   "Unpin": "برداشتن سنجاق",
   "Resize": "تغییر اندازه",
   "Limited free": "رایگان محدود",
-  "7-day free trial upon registration, then billed $4.99 per Year": "۷ روز آزمایش رایگان هنگام ثبت‌نام، سپس سالانه $4.99 دریافت می‌شود",
+  "7-day free trial upon registration, then billed $4.99/year": "۷ روز آزمایش رایگان هنگام ثبت‌نام، سپس $4.99/سال دریافت می‌شود",
   "Yearly": "سالانه",
   "Year": "سال",
   "Limited offer": "پیشنهاد محدود",
@@ -1219,5 +1219,6 @@
   "Write in HTML": "نوشتن با HTML",
   "Priority support": "پشتیبانی ویژه",
   "Unlock Pro features on all Platform": "قابلیت‌های Pro را در همهٔ پلتفرم‌ها فعال کنید",
-  "No path found for this book": "مسیری برای این کتاب یافت نشد"
+  "No path found for this book": "مسیری برای این کتاب یافت نشد",
+  "Use system title bar for book window": "استفاده از نوار عنوان سیستم برای پنجره کتاب"
 }

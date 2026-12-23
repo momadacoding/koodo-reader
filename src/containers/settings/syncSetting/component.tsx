@@ -65,13 +65,11 @@ export interface SettingInfoState {
 declare var window: any;
 
 const SyncSetting = () => {
-  const books = useAppStore((s) => s.manager.books);
+  const books = useAppStore((s) => s.manager.books) || [];
   const isAuthed = useAppStore((s) => s.manager.isAuthed);
   const settingDrive = useAppStore((s) => s.manager.settingDrive);
   const dataSourceList = useAppStore((s) => s.backupPage.dataSourceList);
-  const defaultSyncOption = useAppStore(
-    (s) => s.backupPage.defaultSyncOption
-  );
+  const defaultSyncOption = useAppStore((s) => s.backupPage.defaultSyncOption);
   const cloudSyncFunc = useAppStore((s) => s.book.cloudSyncFunc);
   const handleSetting = useAppStore((s) => s.handleSetting);
   const handleFetchBooks = useAppStore((s) => s.handleFetchBooks);
@@ -131,6 +129,15 @@ const SyncSetting = () => {
   };
 
   const handleAddDataSourceFromGrid = async (targetDrive: string) => {
+    if (dataSourceList.includes(targetDrive)) {
+      const result = await vexComfirmAsync(
+        "This data source has already been added. Re-adding will overwrite the existing configuration. Do you want to continue?",
+        "Re-add"
+      );
+      if (!result) {
+        return;
+      }
+    }
     await handleAddDataSource({ target: { value: targetDrive } });
     if (useAppStore.getState().manager.settingDrive) {
       setPartialState({ showDefaultSyncAddGrid: false });
@@ -217,6 +224,7 @@ const SyncSetting = () => {
         return;
       }
       SyncService.removeSyncUtil(settingDrive);
+      SyncService.removePickerUtil(settingDrive);
       removeCloudConfig(settingDrive);
       if (isElectron) {
         const ipcRenderer = window.electronAPI;
@@ -236,6 +244,11 @@ const SyncSetting = () => {
           resetKoodoSync();
         }
         handleFetchDefaultSyncOption();
+      } else if (
+        ConfigService.getItem("defaultSyncOption") === settingDrive &&
+        ConfigService.getReaderConfig("isEnableKoodoSync") === "yes"
+      ) {
+        resetKoodoSync();
       }
       handleFetchDataSourceList();
       handleSettingDrive("");
@@ -501,7 +514,7 @@ const SyncSetting = () => {
           "Docker does not support cross-origin access by default. Please refer to the help document and modify the deployment command.",
           "Confirm",
           "Cancel",
-          getWebsiteUrl() + getWebsiteLang() + "/document/deploy-docker"
+          getWebsiteUrl() + getWebsiteLang() + "/deploy-docker"
         );
       } else {
         const extensionInfo = await detectKoodoExtension();
@@ -534,6 +547,7 @@ const SyncSetting = () => {
     if (!flag) {
       return;
     }
+    let isBound = false;
     if (
       settingDrive === "webdav" ||
       settingDrive === "docker" ||
@@ -547,13 +561,16 @@ const SyncSetting = () => {
       if (res.code === 200) {
         ConfigService.setListConfig(settingDrive, "dataSourceList");
         toast.success(i18n.t("Binding successful"), { id: "adding-sync-id" });
+        isBound = true;
       } else {
         toast.error(i18n.t("Binding failed"), { id: "adding-sync-id" });
       }
     } else {
-      await onSyncCallback(settingDrive, state.driveConfig.token);
+      let res = await onSyncCallback(settingDrive, state.driveConfig.token);
+      isBound = res?.code === 200;
     }
     SyncService.removeSyncUtil(settingDrive);
+    SyncService.removePickerUtil(settingDrive);
     removeCloudConfig(settingDrive);
     if (isElectron) {
       const ipcRenderer = window.electronAPI;
@@ -571,6 +588,13 @@ const SyncSetting = () => {
         resetKoodoSync();
       }
       handleFetchDefaultSyncOption();
+    } else if (
+      isBound &&
+      isAuthed &&
+      ConfigService.getItem("defaultSyncOption") === settingDrive &&
+      ConfigService.getReaderConfig("isEnableKoodoSync") === "yes"
+    ) {
+      resetKoodoSync();
     }
     handleFetchDataSourceList();
     handleSettingDrive("");
@@ -707,7 +731,6 @@ const SyncSetting = () => {
           }}
         >
           {driveList
-            .filter((item) => !dataSourceList.includes(item.value))
             .filter((item) => {
               if (item.value === "microsoft_exp") {
                 return false;
@@ -727,19 +750,26 @@ const SyncSetting = () => {
               }
               return true;
             })
-            .map((item) => (
-              <div
-                className="account-login-option"
-                key={item.value}
-                onClick={() => {
-                  handleAddDataSourceFromGrid(item.value);
-                }}
-              >
-                <span className="account-login-option-label">
-                  {t(item.label) + (item.isPro ? " (Pro)" : "")}
-                </span>
-              </div>
-            ))}
+            .map((item) => {
+              const isAdded = dataSourceList.includes(item.value);
+              return (
+                <div
+                  className={
+                    "account-login-option" +
+                    (isAdded ? " account-login-option-added" : "")
+                  }
+                  key={item.value}
+                  title={isAdded ? t("Re-add") : undefined}
+                  onClick={() => {
+                    handleAddDataSourceFromGrid(item.value);
+                  }}
+                >
+                  <span className="account-login-option-label">
+                    {t(item.label) + (item.isPro ? " (Pro)" : "")}
+                  </span>
+                </div>
+              );
+            })}
         </div>
       )}
       {settingDrive && (
@@ -798,9 +828,7 @@ const SyncSetting = () => {
                           fontWeight: "bold",
                         }}
                       >
-                        {t(
-                          "This endpoint usually don't contain bucket name"
-                        )}
+                        {t("This endpoint usually don't contain bucket name")}
                       </div>
                     ) : (
                       ""
@@ -1023,7 +1051,7 @@ const SyncSetting = () => {
         </div>
       )}
       <div className="setting-dialog-new-title">
-        <Trans>Set default sync option</Trans>
+        <Trans>Default sync option</Trans>
         <select
           name=""
           className="lang-setting-dropdown"
@@ -1124,8 +1152,7 @@ const SyncSetting = () => {
         >
           {[{ label: "Please select", value: "", isPro: false }, ...driveList]
             .filter(
-              (item) =>
-                dataSourceList.includes(item.value) || item.value === ""
+              (item) => dataSourceList.includes(item.value) || item.value === ""
             )
             .map((item) => (
               <option

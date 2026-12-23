@@ -301,7 +301,7 @@
   "Meticulously designed and built for Android and iOS": "ออกแบบและสร้างอย่างพิถีพิถันสำหรับ Android และ iOS",
   "After three years of design and development, the mobile version of Koodo Reader is finally out": "หลังจากการออกแบบและพัฒนา 3 ปี เวอร์ชันมือถือของ Koodo Reader ได้ออกแล้ว",
   "Synchronize books and reading progress across all your devices": "ซิงค์หนังสือและความคืบหน้าการอ่านบนทุกอุปกรณ์ของคุณ",
-  "Embark on your journey of exploration with Koodo Reader Pro": "เริ่มต้นการสำรวจของคุณกับ Koodo Reader Pro",
+  "Embark on your journey of Koodo Reader Pro": "เริ่มต้นการเดินทางของคุณกับ Koodo Reader Pro",
   "Continue with": "ดำเนินการต่อด้วย {{label}}",
   "Manually enter login credentials": "ป้อนข้อมูลเข้าสู่ระบบด้วยตนเอง",
   "By clicking continue, you acknowledge that you have carefully read and agree to accept Koodo Reader's Terms of Service and Privacy Policy": "เมื่อคลิกดำเนินการต่อ คุณยอมรับว่าคุณได้อ่านและยอมรับข้อกำหนดการให้บริการและนโยบายความเป็นส่วนตัวของ Koodo Reader",
@@ -319,7 +319,7 @@
   "Reset successful": "รีเซ็ตสำเร็จ",
   "Reset": "รีเซ็ต",
   "Close": "ปิด",
-  "Set default sync option": "ตั้งค่าตัวเลือกการซิงค์เริ่มต้น",
+  "Default sync option": "ตัวเลือกการซิงค์เริ่มต้น",
   "Get device identifier": "รับตัวระบุอุปกรณ์",
   "Sync failed": "ซิงค์ล้มเหลว",
   "Previous page": "หน้าก่อนหน้า",
@@ -1017,7 +1017,7 @@
   "Proxy username": "ชื่อผู้ใช้พร็อกซี",
   "Proxy password": "รหัสผ่านพร็อกซี",
   "Test connection": "ทดสอบการเชื่อมต่อ",
-  "SOCKS5 authentication is not supported for in-app requests; use HTTP proxy instead": "คำขอภายในแอปไม่รองรับการยืนยันตัวตนแบบ SOCKS5; ให้ใช้พร็อกซี HTTP แทน",
+  "SOCKS5 authentication is not supported for some in-app requests; use HTTP proxy instead": "คำขอภายในแอปไม่รองรับการยืนยันตัวตนแบบ SOCKS5; ให้ใช้พร็อกซี HTTP แทน",
   "Save failed": "บันทึกล้มเหลว",
   "Please enter host and port": "กรุณากรอกโฮสต์และพอร์ต",
   "TTS highlight style": "สไตล์การเน้น TTS",
@@ -1117,7 +1117,7 @@
   "Unpin": "เลิกปักหมุด",
   "Resize": "ปรับขนาด",
   "Limited free": "ฟรีจำกัดเวลา",
-  "7-day free trial upon registration, then billed $4.99 per Year": "ทดลองใช้ฟรี 7 วันเมื่อสมัคร จากนั้นคิดค่าบริการ $4.99 ต่อปี",
+  "7-day free trial upon registration, then billed $4.99/year": "ทดลองใช้ฟรี 7 วันเมื่อสมัคร จากนั้นคิดค่าบริการ $4.99/ปี",
   "Yearly": "รายปี",
   "Year": "ปี",
   "Limited offer": "ข้อเสนอจำกัดเวลา",
@@ -1219,5 +1219,6 @@
   "Write in HTML": "เขียนด้วย HTML",
   "Priority support": "การสนับสนุนลำดับต้น",
   "Unlock Pro features on all Platform": "ปลดล็อกฟีเจอร์ Pro บนทุกแพลตฟอร์ม",
-  "No path found for this book": "ไม่พบพาธของหนังสือเล่มนี้"
+  "No path found for this book": "ไม่พบพาธของหนังสือเล่มนี้",
+  "Use system title bar for book window": "ใช้แถบชื่อเรื่องของระบบสำหรับหน้าต่างหนังสือ"
 }

@@ -301,7 +301,7 @@
   "Meticulously designed and built for Android and iOS": "مصمم ومبني بعناية لأندرويد وiOS",
   "After three years of design and development, the mobile version of Koodo Reader is finally out": "بعد ثلاث سنوات من التصميم والتطوير، أصبح إصدار الهاتف من Koodo Reader متاحًا أخيرًا",
   "Synchronize books and reading progress across all your devices": "زامن الكتب وتقدم القراءة عبر جميع أجهزتك",
-  "Embark on your journey of exploration with Koodo Reader Pro": "ابدأ رحلة الاستكشاف مع Koodo Reader Pro",
+  "Embark on your journey of Koodo Reader Pro": "ابدأ رحلتك مع Koodo Reader Pro",
   "Continue with": "المتابعة باستخدام {{label}}",
   "Manually enter login credentials": "أدخل بيانات تسجيل الدخول يدويًا",
   "By clicking continue, you acknowledge that you have carefully read and agree to accept Koodo Reader's Terms of Service and Privacy Policy": "بالنقر على متابعة، تقر بأنك قرأت بعناية وتوافق على شروط خدمة Koodo Reader وسياسة الخصوصية",
@@ -319,7 +319,7 @@
   "Reset successful": "تمت إعادة الضبط بنجاح",
   "Reset": "إعادة ضبط",
   "Close": "إغلاق",
-  "Set default sync option": "تعيين خيار المزامنة الافتراضي",
+  "Default sync option": "خيار المزامنة الافتراضي",
   "Get device identifier": "الحصول على مُعرّف الجهاز",
   "Sync failed": "فشلت المزامنة",
   "Previous page": "الصفحة السابقة",
@@ -1017,7 +1017,7 @@
   "Proxy username": "اسم مستخدم الوكيل",
   "Proxy password": "كلمة مرور الوكيل",
   "Test connection": "اختبار الاتصال",
-  "SOCKS5 authentication is not supported for in-app requests; use HTTP proxy instead": "لا يتم دعم مصادقة SOCKS5 لطلبات داخل التطبيق؛ استخدم وكيل HTTP بدلاً من ذلك",
+  "SOCKS5 authentication is not supported for some in-app requests; use HTTP proxy instead": "لا يتم دعم مصادقة SOCKS5 لطلبات داخل التطبيق؛ استخدم وكيل HTTP بدلاً من ذلك",
   "Save failed": "فشل الحفظ",
   "Please enter host and port": "يرجى إدخال المضيف والمنفذ",
   "TTS highlight style": "نمط تمييز تحويل النص إلى كلام",
@@ -1117,7 +1117,7 @@
   "Unpin": "إلغاء التثبيت",
   "Resize": "تغيير الحجم",
   "Limited free": "مجاني لفترة محدودة",
-  "7-day free trial upon registration, then billed $4.99 per Year": "تجربة مجانية لمدة 7 أيام عند التسجيل، ثم يتم تحصيل $4.99 سنويًا",
+  "7-day free trial upon registration, then billed $4.99/year": "تجربة مجانية لمدة 7 أيام عند التسجيل، ثم يتم تحصيل $4.99/سنة",
   "Yearly": "سنوي",
   "Year": "سنة",
   "Limited offer": "عرض محدود",
@@ -1219,5 +1219,6 @@
   "Write in HTML": "الكتابة بتنسيق HTML",
   "Priority support": "دعم ذو أولوية",
   "Unlock Pro features on all Platform": "افتح ميزات Pro على جميع المنصات",
-  "No path found for this book": "لم يتم العثور على مسار لهذا الكتاب"
+  "No path found for this book": "لم يتم العثور على مسار لهذا الكتاب",
+  "Use system title bar for book window": "استخدم شريط عنوان النظام لنافذة الكتاب"
 }

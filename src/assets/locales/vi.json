@@ -301,7 +301,7 @@
   "Meticulously designed and built for Android and iOS": "Thiết kế và xây dựng tỉ mỉ cho Android và iOS",
   "After three years of design and development, the mobile version of Koodo Reader is finally out": "Sau ba năm thiết kế và phát triển, phiên bản di động của Koodo Reader cuối cùng đã ra mắt",
   "Synchronize books and reading progress across all your devices": "Đồng bộ hóa sách và tiến trình đọc trên tất cả các thiết bị của bạn",
-  "Embark on your journey of exploration with Koodo Reader Pro": "Bắt đầu hành trình khám phá của bạn với Koodo Reader Pro",
+  "Embark on your journey of Koodo Reader Pro": "Bắt đầu hành trình của bạn với Koodo Reader Pro",
   "Continue with": "Tiếp tục với {{label}}",
   "Manually enter login credentials": "Nhập thông tin đăng nhập thủ công",
   "By clicking continue, you acknowledge that you have carefully read and agree to accept Koodo Reader's Terms of Service and Privacy Policy": "Bằng cách nhấp vào tiếp tục, bạn xác nhận rằng bạn đã đọc kỹ và đồng ý chấp nhận Điều khoản dịch vụ và Chính sách bảo mật của Koodo Reader",
@@ -319,7 +319,7 @@
   "Reset successful": "Đặt lại thành công",
   "Reset": "Đặt lại",
   "Close": "Đóng",
-  "Set default sync option": "Đặt tùy chọn đồng bộ hóa mặc định",
+  "Default sync option": "Tùy chọn đồng bộ hóa mặc định",
   "Get device identifier": "Lấy định danh thiết bị",
   "Sync failed": "Đồng bộ hóa không thành công",
   "Previous page": "Trang trước",
@@ -1017,7 +1017,7 @@
   "Proxy username": "Tên người dùng proxy",
   "Proxy password": "Mật khẩu proxy",
   "Test connection": "Kiểm tra kết nối",
-  "SOCKS5 authentication is not supported for in-app requests; use HTTP proxy instead": "Yêu cầu trong ứng dụng không hỗ trợ xác thực SOCKS5; hãy dùng proxy HTTP để thay thế",
+  "SOCKS5 authentication is not supported for some in-app requests; use HTTP proxy instead": "Yêu cầu trong ứng dụng không hỗ trợ xác thực SOCKS5; hãy dùng proxy HTTP để thay thế",
   "Save failed": "Lưu thất bại",
   "Please enter host and port": "Vui lòng nhập máy chủ và cổng",
   "TTS highlight style": "Kiểu nổi bật TTS",
@@ -1117,7 +1117,7 @@
   "Unpin": "Bỏ ghim",
   "Resize": "Thay đổi kích thước",
   "Limited free": "Miễn phí có thời hạn",
-  "7-day free trial upon registration, then billed $4.99 per Year": "Dùng thử miễn phí 7 ngày khi đăng ký, sau đó thanh toán $4.99 mỗi năm",
+  "7-day free trial upon registration, then billed $4.99/year": "Dùng thử miễn phí 7 ngày khi đăng ký, sau đó thanh toán $4.99/năm",
   "Yearly": "Hàng năm",
   "Year": "Năm",
   "Limited offer": "Ưu đãi có hạn",
@@ -1219,5 +1219,6 @@
   "Write in HTML": "Viết bằng HTML",
   "Priority support": "Hỗ trợ ưu tiên",
   "Unlock Pro features on all Platform": "Mở khóa tính năng Pro trên mọi nền tảng",
-  "No path found for this book": "Không tìm thấy đường dẫn cho sách này"
+  "No path found for this book": "Không tìm thấy đường dẫn cho sách này",
+  "Use system title bar for book window": "Dùng thanh tiêu đề hệ thống cho cửa sổ sách"
 }

@@ -301,7 +301,7 @@
   "Meticulously designed and built for Android and iOS": "Proiectat și construit cu grijă pentru Android și iOS",
   "After three years of design and development, the mobile version of Koodo Reader is finally out": "După trei ani de design și dezvoltare, versiunea mobilă Koodo Reader a apărut în sfârșit",
   "Synchronize books and reading progress across all your devices": "Sincronizează cărțile și progresul de citire pe toate dispozitivele",
-  "Embark on your journey of exploration with Koodo Reader Pro": "Pornește în călătoria de explorare cu Koodo Reader Pro",
+  "Embark on your journey of Koodo Reader Pro": "Pornește în călătoria cu Koodo Reader Pro",
   "Continue with": "Continuați cu {{label}}",
   "Manually enter login credentials": "Introduce manual datele de autentificare",
   "By clicking continue, you acknowledge that you have carefully read and agree to accept Koodo Reader's Terms of Service and Privacy Policy": "Prin clic pe continuă, confirmi că ai citit și accepți Termenii de utilizare și Politica de confidențialitate Koodo Reader",
@@ -319,7 +319,7 @@
   "Reset successful": "Resetare reușită",
   "Reset": "Resetare",
   "Close": "Închide",
-  "Set default sync option": "Setează opțiunea de sincronizare implicită",
+  "Default sync option": "Opțiunea de sincronizare implicită",
   "Get device identifier": "Obține identificatorul dispozitivului",
   "Sync failed": "Sincronizare eșuată",
   "Previous page": "Pagina anterioară",
@@ -1017,7 +1017,7 @@
   "Proxy username": "Nume de utilizator proxy",
   "Proxy password": "Parola proxy",
   "Test connection": "Testați conexiunea",
-  "SOCKS5 authentication is not supported for in-app requests; use HTTP proxy instead": "Autentificarea SOCKS5 nu este acceptată pentru solicitările în aplicație; utilizați în schimb proxy HTTP",
+  "SOCKS5 authentication is not supported for some in-app requests; use HTTP proxy instead": "Autentificarea SOCKS5 nu este acceptată pentru solicitările în aplicație; utilizați în schimb proxy HTTP",
   "Save failed": "Salvarea nu a reușit",
   "Please enter host and port": "Vă rugăm să introduceți gazdă și portul",
   "TTS highlight style": "TTS stil de evidențiere",
@@ -1117,7 +1117,7 @@
   "Unpin": "Defixați",
   "Resize": "Redimensionați",
   "Limited free": "Gratuit limitat",
-  "7-day free trial upon registration, then billed $4.99 per Year": "Perioadă de probă gratuită de 7 zile la înregistrare, apoi facturare $4.99 pe an",
+  "7-day free trial upon registration, then billed $4.99/year": "Perioadă de probă gratuită de 7 zile la înregistrare, apoi facturare $4.99/an",
   "Yearly": "Anual",
   "Year": "An",
   "Limited offer": "Ofertă limitată",
@@ -1219,5 +1219,6 @@
   "Write in HTML": "Scrieți în HTML",
   "Priority support": "Suport prioritar",
   "Unlock Pro features on all Platform": "Deblocați funcțiile Pro pe toate platformele",
-  "No path found for this book": "Nu s-a găsit nicio cale pentru această carte"
+  "No path found for this book": "Nu s-a găsit nicio cale pentru această carte",
+  "Use system title bar for book window": "Folosește bara de titlu a sistemului pentru fereastra cărții"
 }

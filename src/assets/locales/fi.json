@@ -301,7 +301,7 @@
   "Meticulously designed and built for Android and iOS": "Huolellisesti suunniteltu ja tehty Androidille ja iOS:lle",
   "After three years of design and development, the mobile version of Koodo Reader is finally out": "Kolmen vuoden suunnittelun ja kehityksen jälkeen Koodo Readerin mobiiliversio on vihdoin julkaistu",
   "Synchronize books and reading progress across all your devices": "Synkronoi kirjat ja lukuprosessi kaikilla laitteillasi",
-  "Embark on your journey of exploration with Koodo Reader Pro": "Aloita tutkimusmatkasi Koodo Reader Prolla",
+  "Embark on your journey of Koodo Reader Pro": "Aloita matkasi Koodo Reader Prolla",
   "Continue with": "Jatka {{label}}-tilillä",
   "Manually enter login credentials": "Syötä kirjautumistiedot manuaalisesti",
   "By clicking continue, you acknowledge that you have carefully read and agree to accept Koodo Reader's Terms of Service and Privacy Policy": "Klikkaamalla jatka vahvistat, että olet lukenut ja hyväksyt Koodo Readerin käyttöehdot ja tietosuojakäytännön",
@@ -319,7 +319,7 @@
   "Reset successful": "Nollaus onnistui",
   "Reset": "Nollaa",
   "Close": "Sulje",
-  "Set default sync option": "Aseta oletussynkronointi",
+  "Default sync option": "Oletussynkronointi",
   "Get device identifier": "Hae laitteen tunniste",
   "Sync failed": "Synkronointi epäonnistui",
   "Previous page": "Edellinen sivu",
@@ -1017,7 +1017,7 @@
   "Proxy username": "Välityspalvelimen käyttäjätunnus",
   "Proxy password": "Välityspalvelimen salasana",
   "Test connection": "Testaa yhteys",
-  "SOCKS5 authentication is not supported for in-app requests; use HTTP proxy instead": "SOCKS5-todennusta ei tueta sovelluksen sisäisissä pyynnöissä; käytä sen sijaan HTTP-välityspalvelinta",
+  "SOCKS5 authentication is not supported for some in-app requests; use HTTP proxy instead": "SOCKS5-todennusta ei tueta sovelluksen sisäisissä pyynnöissä; käytä sen sijaan HTTP-välityspalvelinta",
   "Save failed": "Tallennus epäonnistui",
   "Please enter host and port": "Anna isäntä ja portti",
   "TTS highlight style": "TTS korostustyyli",
@@ -1117,7 +1117,7 @@
   "Unpin": "Irrota",
   "Resize": "Muuta kokoa",
   "Limited free": "Rajoitetusti ilmainen",
-  "7-day free trial upon registration, then billed $4.99 per Year": "7 päivän ilmainen kokeilu rekisteröitymisen jälkeen, sen jälkeen laskutus $4.99 vuodessa",
+  "7-day free trial upon registration, then billed $4.99/year": "7 päivän ilmainen kokeilu rekisteröitymisen jälkeen, sen jälkeen laskutus $4.99/vuosi",
   "Yearly": "Vuosittain",
   "Year": "Vuosi",
   "Limited offer": "Rajoitettu tarjous",
@@ -1219,5 +1219,6 @@
   "Write in HTML": "Kirjoita HTML:llä",
   "Priority support": "Ensisijainen tuki",
   "Unlock Pro features on all Platform": "Avaa Pro-ominaisuudet kaikilla alustoilla",
-  "No path found for this book": "Tälle kirjalle ei löytynyt polkua"
+  "No path found for this book": "Tälle kirjalle ei löytynyt polkua",
+  "Use system title bar for book window": "Käytä järjestelmän otsikkopalkkia kirjaikkunassa"
 }

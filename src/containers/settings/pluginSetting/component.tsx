@@ -7,6 +7,7 @@ import {
   getWebsiteUrl,
   handleContextMenu,
   openExternalUrl,
+  vexComfirmAsync,
   vexOpenAsync,
 } from "../../../utils/common";
 
@@ -62,7 +63,7 @@ const getPluginTypeIcon = (type: string) =>
   pluginTypeIcons[type] ?? "ai-assist";
 
 const SettingDialog = () => {
-  const plugins = useAppStore((s) => s.manager.plugins);
+  const plugins = useAppStore((s) => s.manager.plugins) || [];
   const handleFetchPlugins = useAppStore((s) => s.handleFetchPlugins);
   const pluginSettingTab = useAppStore((s) => s.manager.pluginSettingTab);
   const handlePluginSettingTab = useAppStore((s) => s.handlePluginSettingTab);
@@ -167,10 +168,12 @@ const SettingDialog = () => {
   };
   const getPluginTutorialUrl = () =>
     getWebsiteUrl() + getWebsiteLang() + "/plugin";
-  const handleOpenAddNew = (scrollToTop = false) => {
+  const handleOpenAddNew = async (scrollToTop = false) => {
     if (window.electronAPI?.runtime?.windowsStore) {
       return;
     }
+    const result = await vexComfirmAsync("Custom plugin security warning");
+    if (!result) return;
     mergeState({ isAddNew: true });
     if (scrollToTop) {
       const infoEl = document.querySelector(".setting-dialog-info");

@@ -301,7 +301,7 @@
   "Meticulously designed and built for Android and iOS": "Zorgvuldig ontworpen en gebouwd voor Android en iOS",
   "After three years of design and development, the mobile version of Koodo Reader is finally out": "Na drie jaar ontwerp en ontwikkeling is de mobiele versie van Koodo Reader eindelijk beschikbaar",
   "Synchronize books and reading progress across all your devices": "Synchroniseer boeken en leesvoortgang op al je apparaten",
-  "Embark on your journey of exploration with Koodo Reader Pro": "Begin je ontdekkingsreis met Koodo Reader Pro",
+  "Embark on your journey of Koodo Reader Pro": "Begin je reis met Koodo Reader Pro",
   "Continue with": "Doorgaan met {{label}}",
   "Manually enter login credentials": "Voer inloggegevens handmatig in",
   "By clicking continue, you acknowledge that you have carefully read and agree to accept Koodo Reader's Terms of Service and Privacy Policy": "Door op Doorgaan te klikken, bevestig je dat je de Servicevoorwaarden en het Privacybeleid van Koodo Reader zorgvuldig hebt gelezen en accepteert",
@@ -319,7 +319,7 @@
   "Reset successful": "Herstellen geslaagd",
   "Reset": "Herstellen",
   "Close": "Sluiten",
-  "Set default sync option": "Standaard synchronisatieoptie instellen",
+  "Default sync option": "Standaard synchronisatieoptie",
   "Get device identifier": "Apparaat-ID ophalen",
   "Sync failed": "Synchronisatie mislukt",
   "Previous page": "Vorige pagina",
@@ -1017,7 +1017,7 @@
   "Proxy username": "Proxy gebruikersnaam",
   "Proxy password": "Proxy wachtwoord",
   "Test connection": "Verbinding testen",
-  "SOCKS5 authentication is not supported for in-app requests; use HTTP proxy instead": "SOCKS5-authenticatie wordt niet ondersteund voor in-app verzoeken; gebruik een HTTP-proxy",
+  "SOCKS5 authentication is not supported for some in-app requests; use HTTP proxy instead": "SOCKS5-authenticatie wordt niet ondersteund voor in-app verzoeken; gebruik een HTTP-proxy",
   "Save failed": "Opslaan mislukt",
   "Please enter host and port": "Voer host en poort in",
   "TTS highlight style": "TTS-markeringstijl",
@@ -1117,7 +1117,7 @@
   "Unpin": "Losmaken",
   "Resize": "Formaat wijzigen",
   "Limited free": "Tijdelijk gratis",
-  "7-day free trial upon registration, then billed $4.99 per Year": "Na registratie 7 dagen gratis proberen, daarna $4.99 per jaar",
+  "7-day free trial upon registration, then billed $4.99/year": "Na registratie 7 dagen gratis proberen, daarna $4.99/jaar",
   "Yearly": "Jaarlijks",
   "Year": "Jaar",
   "Limited offer": "Tijdelijke aanbieding",
@@ -1219,5 +1219,6 @@
   "Write in HTML": "In HTML schrijven",
   "Priority support": "Prioriteitsondersteuning",
   "Unlock Pro features on all Platform": "Pro-functies op alle platforms ontgrendelen",
-  "No path found for this book": "Geen pad gevonden voor dit boek"
+  "No path found for this book": "Geen pad gevonden voor dit boek",
+  "Use system title bar for book window": "Systeemtitelbalk gebruiken voor boekvenster"
 }

@@ -309,7 +309,7 @@
   "Meticulously designed and built for Android and iOS": "Android और iOS के लिए बारीकी से डिज़ाइन और बनाया गया",
   "After three years of design and development, the mobile version of Koodo Reader is finally out": "तीन साल के डिजाइन और विकास के बाद, कूडो रीडर का मोबाइल संस्करण आखिरकार आ गया है",
   "Synchronize books and reading progress across all your devices": "सभी उपकरणों में किताबें और पढ़ने की प्रगति सिंक करें",
-  "Embark on your journey of exploration with Koodo Reader Pro": "कूडो रीडर प्रो के साथ अपने खोज के सफ़र की शुरुआत करें",
+  "Embark on your journey of Koodo Reader Pro": "कूडो रीडर प्रो के साथ अपने सफ़र की शुरुआत करें",
   "Continue with": "{{label}} से जारी रखें",
   "Manually enter login credentials": "लॉगिन क्रेडेंशियल्स मैन्युअली दर्ज करें",
   "By clicking continue, you acknowledge that you have carefully read and agree to accept Koodo Reader's Terms of Service and Privacy Policy": "जारी रखें पर क्लिक करके, आप स्वीकार करते हैं कि आपने कूडो रीडर की सेवा शर्तें और गोपनीयता नीति ध्यान से पढ़ ली हैं और उन्हें स्वीकार करते हैं",
@@ -327,7 +327,7 @@
   "Reset successful": "रीसेट सफल",
   "Reset": "रीसेट",
   "Close": "बंद करें",
-  "Set default sync option": "डिफ़ॉल्ट सिंक विकल्प सेट करें",
+  "Default sync option": "डिफ़ॉल्ट सिंक विकल्प",
   "Get device identifier": "डिवाइस पहचानकर्ता प्राप्त करें",
   "Sync failed": "सिंक विफल",
   "Free user": "मुफ्त उपयोगकर्ता",
@@ -1017,7 +1017,7 @@
   "Proxy username": "प्रॉक्सी उपयोगकर्ता नाम",
   "Proxy password": "प्रॉक्सी पासवर्ड",
   "Test connection": "कनेक्शन का परीक्षण करें",
-  "SOCKS5 authentication is not supported for in-app requests; use HTTP proxy instead": "इन-ऐप अनुरोधों के लिए SOCKS5 प्रमाणीकरण समर्थित नहीं है; इसके बजाय HTTP प्रॉक्सी का उपयोग करें",
+  "SOCKS5 authentication is not supported for some in-app requests; use HTTP proxy instead": "इन-ऐप अनुरोधों के लिए SOCKS5 प्रमाणीकरण समर्थित नहीं है; इसके बजाय HTTP प्रॉक्सी का उपयोग करें",
   "Save failed": "सहेजना विफल रहा",
   "Please enter host and port": "कृपया होस्ट और पोर्ट दर्ज करें",
   "TTS highlight style": "TTS हाइलाइट शैली",
@@ -1117,7 +1117,7 @@
   "Unpin": "अनपिन करें",
   "Resize": "आकार बदलें",
   "Limited free": "सीमित समय नि:शुल्क",
-  "7-day free trial upon registration, then billed $4.99 per Year": "पंजीकरण पर 7 दिन का नि:शुल्क परीक्षण, फिर प्रति वर्ष $4.99 का शुल्क",
+  "7-day free trial upon registration, then billed $4.99/year": "पंजीकरण पर 7 दिन का नि:शुल्क परीक्षण, फिर $4.99/वर्ष का शुल्क",
   "Yearly": "वार्षिक",
   "Year": "वर्ष",
   "Limited offer": "सीमित ऑफ़र",
@@ -1219,5 +1219,6 @@
   "Write in HTML": "HTML में लिखें",
   "Priority support": "प्राथमिकता सहायता",
   "Unlock Pro features on all Platform": "सभी प्लेटफ़ॉर्म पर Pro सुविधाएं अनलॉक करें",
-  "No path found for this book": "इस किताब का कोई पथ नहीं मिला"
+  "No path found for this book": "इस किताब का कोई पथ नहीं मिला",
+  "Use system title bar for book window": "पुस्तक विंडो के लिए सिस्टम शीर्षक पट्टी का उपयोग करें"
 }
